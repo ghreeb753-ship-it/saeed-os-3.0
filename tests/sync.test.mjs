@@ -38,3 +38,88 @@ test('sync: inbox conflict survives database reopen',t=>{const f=fixture(t),id=m
 test('sync: TLS rejects a different certificate',async t=>{const f=fixture(t),{options}=await network(t,f);const key=join(f.dir,'other.key'),cert=join(f.dir,'other.crt');execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=other','-keyout',key,'-out',cert],{stdio:'ignore'});await assert.rejects(syncClient({...options,certificate:readFileSync(cert)})({action:'inventory'}));});
 test('sync audit: export selects only missing events with bounded ordered batches',t=>{const f=fixture(t);for(let i=0;i<130;i++)makeFolder(f.a);const origin=localId(f.a);const first=exportEvents(f.a,[{deviceId:origin,sequence:119}],5);assert.deepEqual(first.body.events.map(x=>x.sequence),[120,121,122,123,124]);assert.deepEqual(exportEvents(f.a,[{deviceId:origin,sequence:124}],100).body.events.map(x=>x.sequence),[125,126,127,128,129,130]);assert.equal(exportEvents(f.a,[{deviceId:origin,sequence:130}],5).body.events.length,0);assert.throws(()=>exportEvents(f.a,[],101));});
 test('sync audit: multiple origin cursors remain independently filtered and ordered',t=>{const f=fixture(t);const id=makeFolder(f.a);deliver(f.a,f.b);c.renameStudyItem(f.b,ev(),id,1,'B');deliver(f.b,f.a);makeFolder(f.a);const a=localId(f.a),b=localId(f.b);const p=exportEvents(f.a,[{deviceId:a,sequence:1},{deviceId:b,sequence:0}],100);assert.deepEqual(p.body.events.map(x=>[x.deviceId,x.sequence]),[[b,1],[a,2]]);assert.deepEqual(exportEvents(f.a,[{deviceId:a,sequence:2}],1).body.events.map(x=>x.deviceId),[b]);});
+
+// First integration checkpoint: replay events emitted by the actual application
+// command services, not substitute payload-only mocks.
+const {worksCommand,readWorks}=await import('../apps/windows/runtime/works.mjs');
+const {calendarCommand,readCalendar}=await import('../apps/windows/runtime/calendar.mjs');
+const sameDomain=(a,b,sql)=>assert.deepEqual(a.prepare(sql).all(),b.prepare(sql).all());
+const allApplied=r=>assert.ok(r.results.length&&r.results.every(x=>x.state==='applied'),JSON.stringify(r.results));
+const work=(db,r)=>worksCommand(db,':memory:',r);
+test('sync domains: assignment, project and task commands replay with original identity, then edit and change state in reverse',async t=>{
+ const f=fixture(t),subject=randomUUID();c.addStudyItems(f.a,ev(),ctx(null),[{id:subject,kind:'subject',title:'برمجة'}]);
+ const a=await work(f.a,{action:'assignment.create',title:'تكليف',subjectId:subject,dueAt:'2026-12-25T12:00:00.000Z'});
+ const p=await work(f.a,{action:'project.create',title:'مشروع'});
+ const task=await work(f.a,{action:'task.create',title:'مهمة',projectId:p.id,milestone:true});
+ allApplied(deliver(f.a,f.b));assert.deepEqual(readWorks(f.a),readWorks(f.b));
+ await work(f.b,{action:'item.edit',id:task.id,version:1,title:'مهمة معدلة'});
+ await work(f.b,{action:'item.state',id:task.id,version:2,state:'done'});
+ await work(f.b,{action:'item.state',id:a.id,version:1,state:'archived'});
+ allApplied(deliver(f.b,f.a));assert.deepEqual(readWorks(f.a),readWorks(f.b));assert.equal(readWorks(f.a).tasks[0].state,'done');
+ assert.equal(pendingEvents(f.a).length,0);assert.equal(pendingEvents(f.b).length,0);
+});
+test('sync domains: work concurrent version conflict leaves local title intact and inbox retained',async t=>{
+ const f=fixture(t),p=await work(f.a,{action:'project.create',title:'مشروع'});allApplied(deliver(f.a,f.b));
+ await work(f.a,{action:'item.edit',id:p.id,version:1,title:'A'});await work(f.b,{action:'item.edit',id:p.id,version:1,title:'B'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readWorks(f.b).projects[0].title,'B');
+ assert.equal(pendingEvents(f.b)[0].state,'conflict');
+});
+test('sync domains: forged invalid task identity/state is refused without inserted entities',async t=>{
+ const f=fixture(t),p=await work(f.a,{action:'project.create',title:'مشروع'});allApplied(deliver(f.a,f.b));
+ const task=await work(f.a,{action:'task.create',title:'مهمة',projectId:p.id});const packet=exportEvents(f.a,inventory(f.b));
+ packet.body.events[0].payload.milestone='yes';
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');
+ assert.equal(f.b.prepare('SELECT count(*) n FROM entities WHERE id=?').get(task.id).n,0);
+ assert.equal(readWorks(f.b).tasks.length,0);
+});
+const slotOpts={title:'برمجة',date:'2026-12-06',until:'2026-12-20',start:'08:00',end:'09:00',timezone:'Asia/Aden',doctor:'أحمد',room:'12',lectureType:'نظري',notes:'مراجعة',reminderMinutes:15};
+test('sync domains: weekly, exceptional and personal calendar commands replay reminders and original identities',t=>{
+ const f=fixture(t),subject=randomUUID();c.addStudyItems(f.a,ev(),ctx(null),[{id:subject,kind:'subject',title:'برمجة'}]);
+ const s=calendarCommand(f.a,{...slotOpts,action:'series.create',subjectId:subject});
+ calendarCommand(f.a,{...slotOpts,action:'lecture.exception',date:'2026-12-07',reminderMinutes:null,subjectId:subject});
+ calendarCommand(f.a,{...slotOpts,action:'event.create',date:'2026-12-08'});
+ allApplied(deliver(f.a,f.b));assert.equal(s.count,3);sameDomain(f.a,f.b,'SELECT * FROM lecture_sessions ORDER BY id');sameDomain(f.a,f.b,'SELECT * FROM reminders ORDER BY id');
+ const opts={date:'2026-12-06',timezone:'Asia/Aden',view:'month'};
+ const a=readCalendar(f.a,opts,'2027-01-01T00:00:00.000Z'),b=readCalendar(f.b,opts,'2027-01-01T00:00:00.000Z');assert.deepEqual(b,a);
+});
+test('sync domains: attendance created and modified from real calendar command preserves notes',t=>{
+ const f=fixture(t),s=calendarCommand(f.a,{...slotOpts,action:'lecture.exception',reminderMinutes:null});
+ allApplied(deliver(f.a,f.b));
+ calendarCommand(f.b,{action:'attendance.mark',id:s.id,version:1,state:'present',notes:'حاضر'});
+ allApplied(deliver(f.b,f.a));calendarCommand(f.a,{action:'attendance.mark',id:s.id,version:1,attendanceVersion:1,state:'late',notes:'متأخر'});
+ allApplied(deliver(f.a,f.b));sameDomain(f.a,f.b,'SELECT * FROM attendance ORDER BY id');
+ assert.deepEqual(f.b.prepare("SELECT data_json FROM entities WHERE kind='attendance'").all().map(x=>JSON.parse(x.data_json)),[{notes:'متأخر'}]);
+});
+test('sync domains: malformed recurring schedule rolls back all lectures and reminders',t=>{
+ const f=fixture(t);calendarCommand(f.a,{...slotOpts,action:'series.create'});
+ const packet=exportEvents(f.a,[]);packet.body.events[0].payload.slots[1].startsAt='2026-12-13T04:00:00.000Z';
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');
+ for(const table of ['lecture_series','lecture_sessions','reminders','entities','change_events'])assert.equal(f.b.prepare(`SELECT count(*) n FROM ${table}`).get().n,0,table);
+});
+test('sync domains: valid work event no longer blocks later study event over pinned TLS',async t=>{
+ const f=fixture(t);await work(f.a,{action:'assignment.create',title:'تكليف'});const id=makeFolder(f.a);
+ const {call}=await network(t,f);const result=await exchange(f.b,localId(f.a),call);
+ assert.equal(result.stalled,false);assert.equal(result.received,2);
+ assert.equal(f.b.prepare('SELECT title FROM entities WHERE id=?').get(id).title,'Study');
+});
+
+test('sync domains: postpone and cancel application lectures also replay reminder adjustments',t=>{
+ const f=fixture(t),s=calendarCommand(f.a,{...slotOpts,action:'lecture.exception'});allApplied(deliver(f.a,f.b));
+ calendarCommand(f.b,{action:'lecture.postpone',id:s.id,version:1,date:'2026-12-09',start:'10:00',end:'11:00',reason:'تأجيل'});
+ allApplied(deliver(f.b,f.a));sameDomain(f.a,f.b,'SELECT * FROM lecture_sessions');sameDomain(f.a,f.b,'SELECT * FROM reminders');
+ calendarCommand(f.a,{action:'lecture.cancel',id:s.id,version:2,reason:'إلغاء'});allApplied(deliver(f.a,f.b));
+ sameDomain(f.a,f.b,'SELECT * FROM lecture_sessions');sameDomain(f.a,f.b,'SELECT * FROM reminders');
+ assert.equal(f.b.prepare('SELECT state FROM reminders').get().state,'cancelled');
+});
+const {studyCommand,readLibrary}=await import('../apps/windows/runtime/study.mjs');
+test('sync domains: real study reorder maintains exact order and versions',t=>{
+ const f=fixture(t),a=makeFolder(f.a),b=makeFolder(f.a);allApplied(deliver(f.a,f.b));
+ studyCommand(f.a,{action:'reorder',parentId:null,items:[{id:b,version:1},{id:a,version:1}]});
+ allApplied(deliver(f.a,f.b));assert.deepEqual(readLibrary(f.a,null),readLibrary(f.b,null));
+ assert.deepEqual(readLibrary(f.b,null).items.map(x=>x.id),[b,a]);
+});
+test('sync domains: reorder with concurrent added row is a conflict, no partial order changes',t=>{
+ const f=fixture(t),a=makeFolder(f.a),b=makeFolder(f.a);allApplied(deliver(f.a,f.b));makeFolder(f.b);
+ studyCommand(f.a,{action:'reorder',parentId:null,items:[{id:b,version:1},{id:a,version:1}]});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(f.b.prepare('SELECT version FROM entities WHERE id=?').get(b).version,1);
+});
