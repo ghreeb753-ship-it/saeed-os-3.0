@@ -1,0 +1,85 @@
+TAP version 13
+# (node:31053) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: migration: inspect is read only; out-of-order parents accepted
+ok 1 - migration: inspect is read only; out-of-order parents accepted
+  ---
+  duration_ms: 18.610528
+  type: 'test'
+  ...
+# Subtest: migration: canonical lesson bytes, progress, last position and point preserved
+ok 2 - migration: canonical lesson bytes, progress, last position and point preserved
+  ---
+  duration_ms: 91.04851
+  type: 'test'
+  ...
+# Subtest: migration: duplicated links map aliases and pages union across folders
+ok 3 - migration: duplicated links map aliases and pages union across folders
+  ---
+  duration_ms: 120.630536
+  type: 'test'
+  ...
+# Subtest: migration: plain legacy HTML stays byte-identical; unmapped progress explicitly retained
+ok 4 - migration: plain legacy HTML stays byte-identical; unmapped progress explicitly retained
+  ---
+  duration_ms: 59.148109
+  type: 'test'
+  ...
+# Subtest: migration: valid old UUID and stable mapped folder IDs preserved
+ok 5 - migration: valid old UUID and stable mapped folder IDs preserved
+  ---
+  duration_ms: 53.171578
+  type: 'test'
+  ...
+# Subtest: migration: missing file and corrupt file rejected before target creation
+ok 6 - migration: missing file and corrupt file rejected before target creation
+  ---
+  duration_ms: 5.202063
+  type: 'test'
+  ...
+# Subtest: migration: invalid hierarchy, unsafe paths and ambiguous mappings rejected
+ok 7 - migration: invalid hierarchy, unsafe paths and ambiguous mappings rejected
+  ---
+  duration_ms: 12.052671
+  type: 'test'
+  ...
+# Subtest: migration: refuses overwrite, source descendants and symlink input
+ok 8 - migration: refuses overwrite, source descendants and symlink input
+  ---
+  duration_ms: 6.278575
+  type: 'test'
+  ...
+# Subtest: migration: backup and isolated restore preserve migrated database and original bytes
+ok 9 - migration: backup and isolated restore preserve migrated database and original bytes
+  ---
+  duration_ms: 113.436716
+  type: 'test'
+  ...
+# archive rejected: File is not a zip file
+# Subtest: migration: normalize verified .saeed.zip without modifying bytes or overwriting
+ok 10 - migration: normalize verified .saeed.zip without modifying bytes or overwriting
+  ---
+  duration_ms: 3683.322965
+  type: 'test'
+  ...
+# Subtest: migration: absent last page is explicitly flagged as provisional, not claimed recovered
+ok 11 - migration: absent last page is explicitly flagged as provisional, not claimed recovered
+  ---
+  duration_ms: 46.936154
+  type: 'test'
+  ...
+# Subtest: migration: unsupported export version or domain is rejected without destination writes
+ok 12 - migration: unsupported export version or domain is rejected without destination writes
+  ---
+  duration_ms: 6.101452
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4316.360634

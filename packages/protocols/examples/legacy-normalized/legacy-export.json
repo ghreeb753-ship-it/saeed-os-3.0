@@ -1,0 +1,37 @@
+{
+  "format": "saeed.legacy.normalized",
+  "version": 1,
+  "source": "synthetic-example-not-real-S16",
+  "items": [
+    {
+      "oldId": "subject-1",
+      "parentOldId": null,
+      "kind": "subject",
+      "title": "البرمجة"
+    },
+    {
+      "oldId": "lesson-1",
+      "parentOldId": "subject-1",
+      "kind": "html",
+      "title": "درس تجريبي",
+      "file": "lesson.html",
+      "sha256": "288562ac06cdcc4aefec1d420701d3f498fadc26419142e9cb900091612d3c23",
+      "pageCount": 2,
+      "pageIds": [
+        "intro",
+        "exercise"
+      ],
+      "completedPages": [
+        1
+      ],
+      "lastPage": 2
+    },
+    {
+      "oldId": "point-1",
+      "parentOldId": "subject-1",
+      "kind": "point",
+      "title": "مراجعة",
+      "checked": true
+    }
+  ]
+}

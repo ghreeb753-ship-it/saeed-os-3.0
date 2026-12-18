@@ -1,0 +1,52 @@
+TAP version 13
+# (node:29984) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration mixed domain imports persist stable identifiers and real records
+ok 1 - integration mixed domain imports persist stable identifiers and real records
+  ---
+  duration_ms: 2750.705287
+  type: 'test'
+  ...
+# Subtest: integration rejected unsupported item rolls back entities and events
+ok 2 - integration rejected unsupported item rolls back entities and events
+  ---
+  duration_ms: 1742.453587
+  type: 'test'
+  ...
+# Subtest: integration context targets current container and preserves nested structure
+ok 3 - integration context targets current container and preserves nested structure
+  ---
+  duration_ms: 3404.411027
+  type: 'test'
+  ...
+# Subtest: integration context refuses foreign target and nonstudy kind
+ok 4 - integration context refuses foreign target and nonstudy kind
+  ---
+  duration_ms: 6939.737173
+  type: 'test'
+  ...
+# Subtest: integration package ID conflict and stable title update confirmation
+ok 5 - integration package ID conflict and stable title update confirmation
+  ---
+  duration_ms: 8567.164278
+  type: 'test'
+  ...
+# Subtest: integration verified HTML asset opens through existing reader
+ok 6 - integration verified HTML asset opens through existing reader
+  ---
+  duration_ms: 2046.248513
+  type: 'test'
+  ...
+# Traceback (most recent call last):
+#   File "/mnt/data/SAEED_OS_3.0_Stage17/packages/protocols/adapters/stage_archive.py", line 6, in <module>
+#     m = verify(p)
+#   File "/mnt/data/SAEED_OS_3.0_Stage17/packages/protocols/adapters/check_archive.py", line 70, in verify
+#     if e.file_size!=size: raise ValueError('asset size mismatch')
+#                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# ValueError: asset size mismatch
+# Subtest: integration corrupted ZIP asset rejected before database mutation
+ok 7 - integration corrupted ZIP asset rejected before database mutation
+  ---
+  duration_ms: 1816.340521
+  type: 'test'
+  ...

@@ -1,0 +1,6 @@
+TypeScript build passed. Baseline checker: 51 sections / 269 unique requirement groups / 20 stages.
+12 new migration tests passed (STAGE18-MIGRATION-TESTS.txt).
+278 prior Node tests excluding integration passed (STAGE18-REGRESSION.txt).
+Integration run hit execution timeout after 9 distinct tests reported ok (STAGE18-INTEGRATION.txt); 7 remaining cases passed in filtered rerun (STAGE18-INTEGRATION-LAST.txt).
+Total distinct Node cases observed passing: 306; no observed failing case. Not a single uninterrupted regression run. Stage 16 JVM archive tests not rerun; evidence retained.
+Actual S16/S17 migration, old protocol, native build and device acceptance NOT tested. All source/native gaps remain open.

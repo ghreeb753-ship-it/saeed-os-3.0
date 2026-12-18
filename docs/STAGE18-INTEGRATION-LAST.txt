@@ -1,0 +1,54 @@
+TAP version 13
+# (node:32467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration backup snapshot verifies actual content and reopens independently
+ok 1 - integration backup snapshot verifies actual content and reopens independently
+  ---
+  duration_ms: 3399.441119
+  type: 'test'
+  ...
+# Subtest: integration backup refuses overwrite and detects altered snapshot
+ok 2 - integration backup refuses overwrite and detects altered snapshot
+  ---
+  duration_ms: 40.319091
+  type: 'test'
+  ...
+# Subtest: integration backup refuses missing object and removes incomplete directory
+ok 3 - integration backup refuses missing object and removes incomplete directory
+  ---
+  duration_ms: 2306.659584
+  type: 'test'
+  ...
+# Subtest: integration statistics counts real active entities
+ok 4 - integration statistics counts real active entities
+  ---
+  duration_ms: 2236.15569
+  type: 'test'
+  ...
+# Subtest: integration creates stable weekly lecture occurrences and can postpone with explicit consent
+ok 5 - integration creates stable weekly lecture occurrences and can postpone with explicit consent
+  ---
+  duration_ms: 6575.11003
+  type: 'test'
+  ...
+# Subtest: integration actual attachment is stored and linked to version
+ok 6 - integration actual attachment is stored and linked to version
+  ---
+  duration_ms: 2078.129545
+  type: 'test'
+  ...
+# Subtest: integration verified backup restores only into new directory without changing original
+ok 7 - integration verified backup restores only into new directory without changing original
+  ---
+  duration_ms: 2215.602539
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19007.961006

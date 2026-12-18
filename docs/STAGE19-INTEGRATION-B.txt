@@ -1,0 +1,66 @@
+TAP version 13
+# (node:34924) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration native exam works with existing attempt service
+ok 1 - integration native exam works with existing attempt service
+  ---
+  duration_ms: 2939.354518
+  type: 'test'
+  ...
+# Subtest: integration global search literal wildcard and hidden ancestors
+ok 2 - integration global search literal wildcard and hidden ancestors
+  ---
+  duration_ms: 2741.054461
+  type: 'test'
+  ...
+# Subtest: integration backup snapshot verifies actual content and reopens independently
+ok 3 - integration backup snapshot verifies actual content and reopens independently
+  ---
+  duration_ms: 2388.123281
+  type: 'test'
+  ...
+# Subtest: integration backup refuses overwrite and detects altered snapshot
+ok 4 - integration backup refuses overwrite and detects altered snapshot
+  ---
+  duration_ms: 30.835146
+  type: 'test'
+  ...
+# Subtest: integration backup refuses missing object and removes incomplete directory
+ok 5 - integration backup refuses missing object and removes incomplete directory
+  ---
+  duration_ms: 2566.349695
+  type: 'test'
+  ...
+# Subtest: integration statistics counts real active entities
+ok 6 - integration statistics counts real active entities
+  ---
+  duration_ms: 2353.923369
+  type: 'test'
+  ...
+# Subtest: integration creates stable weekly lecture occurrences and can postpone with explicit consent
+ok 7 - integration creates stable weekly lecture occurrences and can postpone with explicit consent
+  ---
+  duration_ms: 4763.250235
+  type: 'test'
+  ...
+# Subtest: integration actual attachment is stored and linked to version
+ok 8 - integration actual attachment is stored and linked to version
+  ---
+  duration_ms: 1742.379158
+  type: 'test'
+  ...
+# Subtest: integration verified backup restores only into new directory without changing original
+ok 9 - integration verified backup restores only into new directory without changing original
+  ---
+  duration_ms: 1901.933238
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21547.033354

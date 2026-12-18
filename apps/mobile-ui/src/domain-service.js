@@ -1,0 +1,8 @@
+import {calendarCommand} from './calendar-shared.js';
+import {worksCommand} from './works-shared.js';
+import {integrationCommand} from './integration-shared.js';
+import {personalCommand} from './personal-shared.js';
+const allowed={calendar:new Set(['read','series.create','lecture.exception','lecture.postpone','lecture.cancel','attendance.mark','event.create']),works:new Set(['read','detail','assignment.create','project.create','task.create','item.edit','item.state','folder.create','note.create','submission.record']),personal:new Set(['read','habit.stats','habit.create','habit.log','habit.freeze','goal.create','goal.log','note.create','note.edit','item.archive'])};
+const examActions=new Set(['exam.import','exam.start','exam.read','exam.answer','exam.finish','exam.abandon','exam.grade']);
+export function examCommand(db,r){if(r?.action==='read')return personalCommand(db,r);if(r?.action==='item.archive'&&r.kind==='exam'||examActions.has(r?.action))return personalCommand(db,r);throw Error('unsupported exam action');}
+export function domainCommand(db,domain,r){if(domain==='integration')return integrationCommand(db,r);if(domain==='exams')return examCommand(db,r);if(!allowed[domain]?.has(r?.action))throw Error('unsupported mobile domain action');if(domain==='calendar')return calendarCommand(db,r);if(domain==='works')return worksCommand(db,r);if(r.action==='item.archive'&&!['habit','goal','note'].includes(r.kind))throw Error('unsupported personal item');const result=personalCommand(db,r);if(r.action==='read'){const {exams,attempts,...personal}=result;return {...personal,exams:[],attempts:[]};}return result;}

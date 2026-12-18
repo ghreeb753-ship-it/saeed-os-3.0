@@ -1,0 +1,565 @@
+
+> saeed-os-foundation@0.5.0 test
+> npm run build && node --test tests/*.test.mjs && python3 tools/check_baseline.py
+
+
+> saeed-os-foundation@0.5.0 build
+> tsc -p tsconfig.json && tsc -p tsconfig.database.json
+
+TAP version 13
+# (node:16006) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: calendar: Aden local time converted to canonical UTC
+ok 1 - calendar: Aden local time converted to canonical UTC
+  ---
+  duration_ms: 22.025642
+  type: 'test'
+  ...
+# Subtest: calendar: DST gap and ambiguous time rejected
+ok 2 - calendar: DST gap and ambiguous time rejected
+  ---
+  duration_ms: 1.709384
+  type: 'test'
+  ...
+# Subtest: calendar: weekly occurrences preserve local time across DST
+ok 3 - calendar: weekly occurrences preserve local time across DST
+  ---
+  duration_ms: 13.270536
+  type: 'test'
+  ...
+# Subtest: calendar: real weekly series, independent identities and metadata
+ok 4 - calendar: real weekly series, independent identities and metadata
+  ---
+  duration_ms: 14.856236
+  type: 'test'
+  ...
+# Subtest: calendar: invalid range/date/zone rejected before persistence
+ok 5 - calendar: invalid range/date/zone rejected before persistence
+  ---
+  duration_ms: 7.472124
+  type: 'test'
+  ...
+# Subtest: calendar: invalid subject rolls back series and change event
+ok 6 - calendar: invalid subject rolls back series and change event
+  ---
+  duration_ms: 8.956553
+  type: 'test'
+  ...
+# Subtest: calendar: mid-series failure rolls back all children and events
+ok 7 - calendar: mid-series failure rolls back all children and events
+  ---
+  duration_ms: 12.018732
+  type: 'test'
+  ...
+# Subtest: calendar: postpone one session retains original, series, other dates and moves pending reminder
+ok 8 - calendar: postpone one session retains original, series, other dates and moves pending reminder
+  ---
+  duration_ms: 19.477846
+  type: 'test'
+  ...
+# Subtest: calendar: stale version and earlier postponement fail without mutation
+ok 9 - calendar: stale version and earlier postponement fail without mutation
+  ---
+  duration_ms: 14.784911
+  type: 'test'
+  ...
+# Subtest: calendar: exceptional lecture does not change weekly series
+ok 10 - calendar: exceptional lecture does not change weekly series
+  ---
+  duration_ms: 12.870654
+  type: 'test'
+  ...
+# Subtest: calendar: attendance updates same record with notes and audit history
+ok 11 - calendar: attendance updates same record with notes and audit history
+  ---
+  duration_ms: 13.905358
+  type: 'test'
+  ...
+# Subtest: calendar: cancelling absence excludes it from summary and cancels pending reminder
+ok 12 - calendar: cancelling absence excludes it from summary and cancels pending reminder
+  ---
+  duration_ms: 15.898903
+  type: 'test'
+  ...
+# Subtest: calendar: future sessions not counted, unrecorded never becomes absent
+ok 13 - calendar: future sessions not counted, unrecorded never becomes absent
+  ---
+  duration_ms: 11.945993
+  type: 'test'
+  ...
+# Subtest: calendar: attendance groups by subject and postponement is counted once
+ok 14 - calendar: attendance groups by subject and postponement is counted once
+  ---
+  duration_ms: 16.555755
+  type: 'test'
+  ...
+# Subtest: calendar: postponing marked lecture requires clearing attendance
+ok 15 - calendar: postponing marked lecture requires clearing attendance
+  ---
+  duration_ms: 17.369171
+  type: 'test'
+  ...
+# Subtest: calendar: day/week/month/list bounds and local day boundaries
+ok 16 - calendar: day/week/month/list bounds and local day boundaries
+  ---
+  duration_ms: 17.489249
+  type: 'test'
+  ...
+# Subtest: calendar: personal events and real assignment deadlines included
+ok 17 - calendar: personal events and real assignment deadlines included
+  ---
+  duration_ms: 8.999998
+  type: 'test'
+  ...
+# Subtest: calendar: Today sees actual changes and reminders
+ok 18 - calendar: Today sees actual changes and reminders
+  ---
+  duration_ms: 11.981627
+  type: 'test'
+  ...
+# Subtest: calendar: CLI persists series and attendance across processes
+ok 19 - calendar: CLI persists series and attendance across processes
+  ---
+  duration_ms: 427.198427
+  type: 'test'
+  ...
+# Subtest: calendar: unknown commands refused and UI/host wiring source checks
+ok 20 - calendar: unknown commands refused and UI/host wiring source checks
+  ---
+  duration_ms: 70.683258
+  type: 'test'
+  ...
+# Subtest: exactly five navigation destinations
+ok 21 - exactly five navigation destinations
+  ---
+  duration_ms: 4.218404
+  type: 'test'
+  ...
+# Subtest: stable identifier validation
+ok 22 - stable identifier validation
+  ---
+  duration_ms: 0.504498
+  type: 'test'
+  ...
+# Subtest: content hash validation
+ok 23 - content hash validation
+  ---
+  duration_ms: 0.374014
+  type: 'test'
+  ...
+# Subtest: contextual import remains in open folder
+ok 24 - contextual import remains in open folder
+  ---
+  duration_ms: 0.190673
+  type: 'test'
+  ...
+# Subtest: contextual import refuses override
+ok 25 - contextual import refuses override
+  ---
+  duration_ms: 0.204553
+  type: 'test'
+  ...
+# Subtest: reader page event accepted
+ok 26 - reader page event accepted
+  ---
+  duration_ms: 0.28991
+  type: 'test'
+  ...
+# Subtest: reader cannot select another entity
+ok 27 - reader cannot select another entity
+  ---
+  duration_ms: 0.163462
+  type: 'test'
+  ...
+# Subtest: reader cannot issue delete or database commands
+ok 28 - reader cannot issue delete or database commands
+  ---
+  duration_ms: 0.192506
+  type: 'test'
+  ...
+# Subtest: lesson cannot submit exam result
+ok 29 - lesson cannot submit exam result
+  ---
+  duration_ms: 0.387985
+  type: 'test'
+  ...
+# Subtest: exam answer accepted
+ok 30 - exam answer accepted
+  ---
+  duration_ms: 0.53948
+  type: 'test'
+  ...
+# Subtest: exam cannot claim arbitrary score
+ok 31 - exam cannot claim arbitrary score
+  ---
+  duration_ms: 0.310169
+  type: 'test'
+  ...
+# Subtest: invalid protocol version rejected
+ok 32 - invalid protocol version rejected
+  ---
+  duration_ms: 0.176262
+  type: 'test'
+  ...
+# Subtest: invalid input rejected
+ok 33 - invalid input rejected
+  ---
+  duration_ms: 0.185105
+  type: 'test'
+  ...
+# (node:16008) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: core: context rejects override and atomic batch inserts only inside open folder
+ok 34 - core: context rejects override and atomic batch inserts only inside open folder
+  ---
+  duration_ms: 15.925813
+  type: 'test'
+  ...
+# Subtest: core: invalid batch rolls back prior insert and event
+ok 35 - core: invalid batch rolls back prior insert and event
+  ---
+  duration_ms: 6.904366
+  type: 'test'
+  ...
+# Subtest: core: multiselect move, identity and stale version guard
+ok 36 - core: multiselect move, identity and stale version guard
+  ---
+  duration_ms: 7.863109
+  type: 'test'
+  ...
+# Subtest: core: cycle and overlapping selection rejected
+ok 37 - core: cycle and overlapping selection rejected
+  ---
+  duration_ms: 6.819147
+  type: 'test'
+  ...
+# Subtest: core: delete hides subtree; restoration preserves identities and point state
+ok 38 - core: delete hides subtree; restoration preserves identities and point state
+  ---
+  duration_ms: 9.320613
+  type: 'test'
+  ...
+# Subtest: core: point only and nonindependent points do not double count
+ok 39 - core: point only and nonindependent points do not double count
+  ---
+  duration_ms: 8.938167
+  type: 'test'
+  ...
+# Subtest: core: document tracking weights unique pages and ignores duplicate links
+ok 40 - core: document tracking weights unique pages and ignores duplicate links
+  ---
+  duration_ms: 18.64355
+  type: 'test'
+  ...
+# Subtest: core: page open updates position without completion, unauthorized input rejected
+ok 41 - core: page open updates position without completion, unauthorized input rejected
+  ---
+  duration_ms: 13.685722
+  type: 'test'
+  ...
+# Subtest: core: untracked reference cannot change progress
+ok 42 - core: untracked reference cannot change progress
+  ---
+  duration_ms: 13.538745
+  type: 'test'
+  ...
+# Subtest: core: moving tracked HTML preserves last page and progress
+ok 43 - core: moving tracked HTML preserves last page and progress
+  ---
+  duration_ms: 9.64935
+  type: 'test'
+  ...
+# Subtest: core: explicit reset preserves historic epoch; stale reader cannot resurrect it
+ok 44 - core: explicit reset preserves historic epoch; stale reader cannot resurrect it
+  ---
+  duration_ms: 14.800354
+  type: 'test'
+  ...
+# Subtest: core: document revision preserves stable pages and discards obsolete reading position
+ok 45 - core: document revision preserves stable pages and discards obsolete reading position
+  ---
+  duration_ms: 8.316165
+  type: 'test'
+  ...
+# Subtest: core: same-epoch merge union; concurrent reset conflicts; causal reset wins
+ok 46 - core: same-epoch merge union; concurrent reset conflicts; causal reset wins
+  ---
+  duration_ms: 0.33105
+  type: 'test'
+  ...
+# Subtest: core: rename retries idempotently and stale rename rejected
+ok 47 - core: rename retries idempotently and stale rename rejected
+  ---
+  duration_ms: 8.069233
+  type: 'test'
+  ...
+# Subtest: core: exceptional lecture postpone keeps original times, moves pending reminder
+ok 48 - core: exceptional lecture postpone keeps original times, moves pending reminder
+  ---
+  duration_ms: 29.371579
+  type: 'test'
+  ...
+# Subtest: core: attendance updates single identity and cancellation excludes it from statistics
+ok 49 - core: attendance updates single identity and cancellation excludes it from statistics
+  ---
+  duration_ms: 10.204352
+  type: 'test'
+  ...
+# Subtest: core: assignment without file and separate claimed submission time
+ok 50 - core: assignment without file and separate claimed submission time
+  ---
+  duration_ms: 7.424264
+  type: 'test'
+  ...
+# Subtest: core: project creation is atomic, project folders isolated from study
+ok 51 - core: project creation is atomic, project folders isolated from study
+  ---
+  duration_ms: 7.705099
+  type: 'test'
+  ...
+# Subtest: core: submitted version sealed and unrelated file rejected
+ok 52 - core: submitted version sealed and unrelated file rejected
+  ---
+  duration_ms: 8.785761
+  type: 'test'
+  ...
+# Subtest: core: today projection reflects current study, upcoming lecture and assignment
+ok 53 - core: today projection reflects current study, upcoming lecture and assignment
+  ---
+  duration_ms: 11.129263
+  type: 'test'
+  ...
+# (node:16039) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 01 fresh schema v2; foreign keys enabled and integrity verified
+ok 54 - 01 fresh schema v2; foreign keys enabled and integrity verified
+  ---
+  duration_ms: 8.984766
+  type: 'test'
+  ...
+# Subtest: 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+ok 55 - 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+  ---
+  duration_ms: 6.84864
+  type: 'test'
+  ...
+# Subtest: 03 failed migration rolls back schema and version
+ok 56 - 03 failed migration rolls back schema and version
+  ---
+  duration_ms: 4.982944
+  type: 'test'
+  ...
+# Subtest: 04 unsupported newer schema rejected
+ok 57 - 04 unsupported newer schema rejected
+  ---
+  duration_ms: 7.535468
+  type: 'test'
+  ...
+# Subtest: 05 identity remains stable across reopening disk DB
+ok 58 - 05 identity remains stable across reopening disk DB
+  ---
+  duration_ms: 21.175858
+  type: 'test'
+  ...
+# Subtest: 06 failed foreign key does not consume event or sequence
+ok 59 - 06 failed foreign key does not consume event or sequence
+  ---
+  duration_ms: 3.851308
+  type: 'test'
+  ...
+# Subtest: 07 retry same event is idempotent; payload collision rejected
+ok 60 - 07 retry same event is idempotent; payload collision rejected
+  ---
+  duration_ms: 5.328646
+  type: 'test'
+  ...
+# Subtest: 08 state, dependencies and sequence roll back when callback fails
+ok 61 - 08 state, dependencies and sequence roll back when callback fails
+  ---
+  duration_ms: 3.869685
+  type: 'test'
+  ...
+# Subtest: 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+ok 62 - 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+  ---
+  duration_ms: 5.535514
+  type: 'test'
+  ...
+# Subtest: 10 tombstone retains child relations; explicit restoration keeps same IDs
+ok 63 - 10 tombstone retains child relations; explicit restoration keeps same IDs
+  ---
+  duration_ms: 7.632161
+  type: 'test'
+  ...
+# Subtest: 11 immutable event log and causal dependencies
+ok 64 - 11 immutable event log and causal dependencies
+  ---
+  duration_ms: 3.671691
+  type: 'test'
+  ...
+# Subtest: 12 invalid UUID, time, kind, and nonfinite JSON rejected
+ok 65 - 12 invalid UUID, time, kind, and nonfinite JSON rejected
+  ---
+  duration_ms: 4.29159
+  type: 'test'
+  ...
+# Subtest: 13 one document linked twice, distinct pages per epoch; invalid page rejected
+ok 66 - 13 one document linked twice, distinct pages per epoch; invalid page rejected
+  ---
+  duration_ms: 4.071794
+  type: 'test'
+  ...
+# Subtest: 14 reset head retains old epoch; reading position constrained to document
+ok 67 - 14 reset head retains old epoch; reading position constrained to document
+  ---
+  duration_ms: 4.474592
+  type: 'test'
+  ...
+# Subtest: 15 blob availability distinct from references and hard deletion is constrained
+ok 68 - 15 blob availability distinct from references and hard deletion is constrained
+  ---
+  duration_ms: 5.786365
+  type: 'test'
+  ...
+# Subtest: 16 calendar exception uniqueness and typed relationships
+ok 69 - 16 calendar exception uniqueness and typed relationships
+  ---
+  duration_ms: 4.854655
+  type: 'test'
+  ...
+# Subtest: 17 sealed submitted file remains original when working version changes
+ok 70 - 17 sealed submitted file remains original when working version changes
+  ---
+  duration_ms: 4.501452
+  type: 'test'
+  ...
+# Subtest: 18 project folder must have correct type and unique ownership
+ok 71 - 18 project folder must have correct type and unique ownership
+  ---
+  duration_ms: 3.989253
+  type: 'test'
+  ...
+# Subtest: 19 habit contribution source dedup and values constrained
+ok 72 - 19 habit contribution source dedup and values constrained
+  ---
+  duration_ms: 4.152133
+  type: 'test'
+  ...
+# Subtest: 20 exam attempt cannot answer question from another revision; invalid score rejected
+ok 73 - 20 exam attempt cannot answer question from another revision; invalid score rejected
+  ---
+  duration_ms: 4.670041
+  type: 'test'
+  ...
+# Subtest: 21 source legacy ID mapped uniquely to stable entity
+ok 74 - 21 source legacy ID mapped uniquely to stable entity
+  ---
+  duration_ms: 3.256676
+  type: 'test'
+  ...
+# (node:16051) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: desktop: defaults 5 routes 6 themes 10 cards, default RTL red
+ok 75 - desktop: defaults 5 routes 6 themes 10 cards, default RTL red
+  ---
+  duration_ms: 3.025004
+  type: 'test'
+  ...
+# Subtest: desktop: malformed stored preferences fall back to safe defaults
+ok 76 - desktop: malformed stored preferences fall back to safe defaults
+  ---
+  duration_ms: 0.366243
+  type: 'test'
+  ...
+# Subtest: desktop: removes unknown and duplicate card keys, restores missing ones
+ok 77 - desktop: removes unknown and duplicate card keys, restores missing ones
+  ---
+  duration_ms: 0.197523
+  type: 'test'
+  ...
+# Subtest: desktop: preferences JSON round trip
+ok 78 - desktop: preferences JSON round trip
+  ---
+  duration_ms: 0.397219
+  type: 'test'
+  ...
+# Subtest: desktop: reorder bounds and stable card identity
+ok 79 - desktop: reorder bounds and stable card identity
+  ---
+  duration_ms: 0.267376
+  type: 'test'
+  ...
+# Subtest: desktop: empty filter does not treat 0 percent as no measurable content
+ok 80 - desktop: empty filter does not treat 0 percent as no measurable content
+  ---
+  duration_ms: 0.181418
+  type: 'test'
+  ...
+# Subtest: desktop: fresh SQLite projection has null progress and no fabricated data
+ok 81 - desktop: fresh SQLite projection has null progress and no fabricated data
+  ---
+  duration_ms: 6.468456
+  type: 'test'
+  ...
+# Subtest: desktop: real Core changes immediately reflected in projection
+ok 82 - desktop: real Core changes immediately reflected in projection
+  ---
+  duration_ms: 9.278892
+  type: 'test'
+  ...
+# Subtest: desktop: lecture postponement and cancellation reflected
+ok 83 - desktop: lecture postponement and cancellation reflected
+  ---
+  duration_ms: 28.099308
+  type: 'test'
+  ...
+# Subtest: desktop: assignments and project come from Core not UI mock data
+ok 84 - desktop: assignments and project come from Core not UI mock data
+  ---
+  duration_ms: 9.003563
+  type: 'test'
+  ...
+# Subtest: desktop: real disk DB survives CLI process restart with same identity
+ok 85 - desktop: real disk DB survives CLI process restart with same identity
+  ---
+  duration_ms: 119.108519
+  type: 'test'
+  ...
+# Subtest: desktop: JS source syntax checks and static CSP, no external CDN
+ok 86 - desktop: JS source syntax checks and static CSP, no external CDN
+  ---
+  duration_ms: 84.210975
+  type: 'test'
+  ...
+# Subtest: desktop: last reading comes from current epoch and disappears after reset
+ok 87 - desktop: last reading comes from current epoch and disappears after reset
+  ---
+  duration_ms: 21.358383
+  type: 'test'
+  ...
+# (node:16057) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration mixed domain imports persist stable identifiers and real records
+ok 88 - integration mixed domain imports persist stable identifiers and real records
+  ---
+  duration_ms: 4042.429749
+  type: 'test'
+  ...
+# Subtest: integration rejected unsupported item rolls back entities and events
+ok 89 - integration rejected unsupported item rolls back entities and events
+  ---
+  duration_ms: 2329.85409
+  type: 'test'
+  ...
+# Subtest: integration context targets current container and preserves nested structure
+ok 90 - integration context targets current container and preserves nested structure
+  ---
+  duration_ms: 6085.377508
+  type: 'test'
+  ...
+# Subtest: integration context refuses foreign target and nonstudy kind
+ok 91 - integration context refuses foreign target and nonstudy kind
+  ---
+  duration_ms: 8289.114058
+  type: 'test'
+  ...

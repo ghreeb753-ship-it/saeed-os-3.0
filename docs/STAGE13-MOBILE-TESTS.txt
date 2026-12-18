@@ -1,0 +1,72 @@
+TAP version 13
+# (node:16982) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile: five routes in RTL reading order, exclusive FAB visibility
+ok 1 - mobile: five routes in RTL reading order, exclusive FAB visibility
+  ---
+  duration_ms: 11.461421
+  type: 'test'
+  ...
+# Subtest: mobile: preference persistence, safe defaults, reorder and hide empty with 0 progress
+ok 2 - mobile: preference persistence, safe defaults, reorder and hide empty with 0 progress
+  ---
+  duration_ms: 0.83033
+  type: 'test'
+  ...
+# Subtest: mobile: shared model has six theme values, invalid preferences rejected
+ok 3 - mobile: shared model has six theme values, invalid preferences rejected
+  ---
+  duration_ms: 0.360233
+  type: 'test'
+  ...
+# Subtest: mobile: generated migrations preserve trigger bodies and match actual SQLite schema
+ok 4 - mobile: generated migrations preserve trigger bodies and match actual SQLite schema
+  ---
+  duration_ms: 9.182284
+  type: 'test'
+  ...
+# Subtest: mobile: bridge rejects writes, unknown SQL, invalid parameters and native errors
+ok 5 - mobile: bridge rejects writes, unknown SQL, invalid parameters and native errors
+  ---
+  duration_ms: 0.64109
+  type: 'test'
+  ...
+# Subtest: mobile: empty snapshot equals desktop without mock content
+ok 6 - mobile: empty snapshot equals desktop without mock content
+  ---
+  duration_ms: 6.469515
+  type: 'test'
+  ...
+# Subtest: mobile: identical progress and last reading including duplicate HTML and independent points
+ok 7 - mobile: identical progress and last reading including duplicate HTML and independent points
+  ---
+  duration_ms: 14.05182
+  type: 'test'
+  ...
+# Subtest: mobile: real assignments, projects and postponed lectures match desktop
+ok 8 - mobile: real assignments, projects and postponed lectures match desktop
+  ---
+  duration_ms: 21.836254
+  type: 'test'
+  ...
+# Subtest: mobile: native read queries have unique IDs and bound placeholders
+ok 9 - mobile: native read queries have unique IDs and bound placeholders
+  ---
+  duration_ms: 0.449306
+  type: 'test'
+  ...
+# Subtest: mobile: trusted shell assets and native source static checks (not native runtime)
+ok 10 - mobile: trusted shell assets and native source static checks (not native runtime)
+  ---
+  duration_ms: 199.625841
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5059.928767

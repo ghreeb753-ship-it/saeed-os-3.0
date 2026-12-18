@@ -1,0 +1,417 @@
+TAP version 13
+# (node:34216) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: migration: inspect is read only; out-of-order parents accepted
+ok 1 - migration: inspect is read only; out-of-order parents accepted
+  ---
+  duration_ms: 31.282391
+  type: 'test'
+  ...
+# Subtest: migration: canonical lesson bytes, progress, last position and point preserved
+ok 2 - migration: canonical lesson bytes, progress, last position and point preserved
+  ---
+  duration_ms: 169.021585
+  type: 'test'
+  ...
+# Subtest: migration: duplicated links map aliases and pages union across folders
+ok 3 - migration: duplicated links map aliases and pages union across folders
+  ---
+  duration_ms: 224.23248
+  type: 'test'
+  ...
+# Subtest: migration: plain legacy HTML stays byte-identical; unmapped progress explicitly retained
+ok 4 - migration: plain legacy HTML stays byte-identical; unmapped progress explicitly retained
+  ---
+  duration_ms: 77.09129
+  type: 'test'
+  ...
+# Subtest: migration: valid old UUID and stable mapped folder IDs preserved
+ok 5 - migration: valid old UUID and stable mapped folder IDs preserved
+  ---
+  duration_ms: 98.32074
+  type: 'test'
+  ...
+# Subtest: migration: missing file and corrupt file rejected before target creation
+ok 6 - migration: missing file and corrupt file rejected before target creation
+  ---
+  duration_ms: 15.608371
+  type: 'test'
+  ...
+# Subtest: migration: invalid hierarchy, unsafe paths and ambiguous mappings rejected
+ok 7 - migration: invalid hierarchy, unsafe paths and ambiguous mappings rejected
+  ---
+  duration_ms: 19.121782
+  type: 'test'
+  ...
+# Subtest: migration: refuses overwrite, source descendants and symlink input
+ok 8 - migration: refuses overwrite, source descendants and symlink input
+  ---
+  duration_ms: 10.780684
+  type: 'test'
+  ...
+# Subtest: migration: backup and isolated restore preserve migrated database and original bytes
+ok 9 - migration: backup and isolated restore preserve migrated database and original bytes
+  ---
+  duration_ms: 199.339036
+  type: 'test'
+  ...
+# archive rejected: File is not a zip file
+# Subtest: migration: normalize verified .saeed.zip without modifying bytes or overwriting
+ok 10 - migration: normalize verified .saeed.zip without modifying bytes or overwriting
+  ---
+  duration_ms: 3746.65991
+  type: 'test'
+  ...
+# Subtest: migration: absent last page is explicitly flagged as provisional, not claimed recovered
+ok 11 - migration: absent last page is explicitly flagged as provisional, not claimed recovered
+  ---
+  duration_ms: 55.894268
+  type: 'test'
+  ...
+# Subtest: migration: unsupported export version or domain is rejected without destination writes
+ok 12 - migration: unsupported export version or domain is rejected without destination writes
+  ---
+  duration_ms: 4.817678
+  type: 'test'
+  ...
+# (node:34217) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: reader: actual HTML imported directly into open folder and verified bytes loaded
+ok 13 - reader: actual HTML imported directly into open folder and verified bytes loaded
+  ---
+  duration_ms: 96.735897
+  type: 'test'
+  ...
+# Subtest: reader: duplicate import is idempotent; second folder shares progress
+ok 14 - reader: duplicate import is idempotent; second folder shares progress
+  ---
+  duration_ms: 180.848474
+  type: 'test'
+  ...
+# Subtest: reader: page.open does not complete; page.complete updates Today; repeat does not double count
+ok 15 - reader: page.open does not complete; page.complete updates Today; repeat does not double count
+  ---
+  duration_ms: 80.682307
+  type: 'test'
+  ...
+# Subtest: reader: progress survives separate DB connection and file persists
+ok 16 - reader: progress survives separate DB connection and file persists
+  ---
+  duration_ms: 77.750736
+  type: 'test'
+  ...
+# Subtest: reader: plain HTML opens but cannot claim tracked progress
+ok 17 - reader: plain HTML opens but cannot claim tracked progress
+  ---
+  duration_ms: 49.82144
+  type: 'test'
+  ...
+# Subtest: reader: reject unknown page, arbitrary native action, forged session and extra fields
+ok 18 - reader: reject unknown page, arbitrary native action, forged session and extra fields
+  ---
+  duration_ms: 66.031907
+  type: 'test'
+  ...
+# Subtest: reader: stale reset and deleted link rejected
+ok 19 - reader: stale reset and deleted link rejected
+  ---
+  duration_ms: 63.391687
+  type: 'test'
+  ...
+# Subtest: reader: conflicting bytes with same metadata ID rejected without mutations
+ok 20 - reader: conflicting bytes with same metadata ID rejected without mutations
+  ---
+  duration_ms: 46.553948
+  type: 'test'
+  ...
+# Subtest: reader: atomic rollback across blob, document and link metadata on insertion failure
+ok 21 - reader: atomic rollback across blob, document and link metadata on insertion failure
+  ---
+  duration_ms: 42.495871
+  type: 'test'
+  ...
+# Subtest: reader: corrupted physical bytes never returned
+ok 22 - reader: corrupted physical bytes never returned
+  ---
+  duration_ms: 54.007362
+  type: 'test'
+  ...
+# Subtest: reader: missing physical bytes marked unavailable
+ok 23 - reader: missing physical bytes marked unavailable
+  ---
+  duration_ms: 54.848267
+  type: 'test'
+  ...
+# Subtest: reader: invalid destination, extension, symlink and excess size rejected
+ok 24 - reader: invalid destination, extension, symlink and excess size rejected
+  ---
+  duration_ms: 46.232811
+  type: 'test'
+  ...
+# Subtest: reader: malformed/ambiguous metadata and invalid encoding fail closed
+ok 25 - reader: malformed/ambiguous metadata and invalid encoding fail closed
+  ---
+  duration_ms: 0.862598
+  type: 'test'
+  ...
+# Subtest: reader: native CLI import/open/save real file in distinct processes
+ok 26 - reader: native CLI import/open/save real file in distinct processes
+  ---
+  duration_ms: 601.150413
+  type: 'test'
+  ...
+# Subtest: reader: source checks for distinct reader control, CSP, bridge and modes (not platform execution)
+ok 27 - reader: source checks for distinct reader control, CSP, bridge and modes (not platform execution)
+  ---
+  duration_ms: 234.880742
+  type: 'test'
+  ...
+# (node:34223) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: vault: import real source file and export verified bytes
+ok 28 - vault: import real source file and export verified bytes
+  ---
+  duration_ms: 80.313509
+  type: 'test'
+  ...
+# Subtest: vault: identical contents share a single blob across distinct attachments
+ok 29 - vault: identical contents share a single blob across distinct attachments
+  ---
+  duration_ms: 97.381914
+  type: 'test'
+  ...
+# Subtest: vault: same event retry is idempotent; changed payload rejected
+ok 30 - vault: same event retry is idempotent; changed payload rejected
+  ---
+  duration_ms: 110.970778
+  type: 'test'
+  ...
+# Subtest: vault: contextual import rejects override and project scope misuse
+ok 31 - vault: contextual import rejects override and project scope misuse
+  ---
+  duration_ms: 88.67697
+  type: 'test'
+  ...
+# Subtest: vault: append preserves old revision and rejects stale edit
+ok 32 - vault: append preserves old revision and rejects stale edit
+  ---
+  duration_ms: 95.056473
+  type: 'test'
+  ...
+# Subtest: vault: immutable submitted bytes survive edits and logical deletion
+ok 33 - vault: immutable submitted bytes survive edits and logical deletion
+  ---
+  duration_ms: 97.540238
+  type: 'test'
+  ...
+# Subtest: vault: logical trash and restore do not remove shared object
+ok 34 - vault: logical trash and restore do not remove shared object
+  ---
+  duration_ms: 64.859205
+  type: 'test'
+  ...
+# Subtest: vault: missing bytes are local availability not deletion; hydration verifies
+ok 35 - vault: missing bytes are local availability not deletion; hydration verifies
+  ---
+  duration_ms: 63.670895
+  type: 'test'
+  ...
+# Subtest: vault: same-size corruption detected, no export or silent overwrite
+ok 36 - vault: same-size corruption detected, no export or silent overwrite
+  ---
+  duration_ms: 78.00264
+  type: 'test'
+  ...
+# Subtest: vault: hash mismatch, size mismatch, limits and interrupted input leave no committed metadata
+ok 37 - vault: hash mismatch, size mismatch, limits and interrupted input leave no committed metadata
+  ---
+  duration_ms: 42.834552
+  type: 'test'
+  ...
+# Subtest: vault: unsafe filename and path syntax refused
+ok 38 - vault: unsafe filename and path syntax refused
+  ---
+  duration_ms: 1.129604
+  type: 'test'
+  ...
+# Subtest: vault: export cannot overwrite existing destination
+ok 39 - vault: export cannot overwrite existing destination
+  ---
+  duration_ms: 51.323345
+  type: 'test'
+  ...
+# Subtest: vault: concurrent identical imports converge on one object
+ok 40 - vault: concurrent identical imports converge on one object
+  ---
+  duration_ms: 56.249033
+  type: 'test'
+  ...
+# Subtest: vault: streaming 32 MiB via bounded 64 KiB chunks
+ok 41 - vault: streaming 32 MiB via bounded 64 KiB chunks
+  ---
+  duration_ms: 738.936109
+  type: 'test'
+  ...
+# Subtest: vault: verified independent HTML blob integrates with Core document and progress
+ok 42 - vault: verified independent HTML blob integrates with Core document and progress
+  ---
+  duration_ms: 60.357291
+  type: 'test'
+  ...
+# Subtest: vault: symlink object is rejected; source link cannot be followed
+ok 43 - vault: symlink object is rejected; source link cannot be followed
+  ---
+  duration_ms: 48.368828
+  type: 'test'
+  ...
+# Subtest: vault: empty file supported; invalid work parent rolls back database
+ok 44 - vault: empty file supported; invalid work parent rolls back database
+  ---
+  duration_ms: 72.91705
+  type: 'test'
+  ...
+# Subtest: vault: verified submission rejects missing bytes and preserves transaction state
+ok 45 - vault: verified submission rejects missing bytes and preserves transaction state
+  ---
+  duration_ms: 61.596918
+  type: 'test'
+  ...
+# Subtest: vault: project folder owns files, cannot be used as study destination
+ok 46 - vault: project folder owns files, cannot be used as study destination
+  ---
+  duration_ms: 62.073294
+  type: 'test'
+  ...
+# Subtest: vault: persisted bytes and version records accessible from fresh store and database connection
+ok 47 - vault: persisted bytes and version records accessible from fresh store and database connection
+  ---
+  duration_ms: 41.947703
+  type: 'test'
+  ...
+# (node:34324) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: works: assignment without file appears in real Today data
+ok 48 - works: assignment without file appears in real Today data
+  ---
+  duration_ms: 27.128006
+  type: 'test'
+  ...
+# Subtest: works: invalid due date rejected without inserting event
+ok 49 - works: invalid due date rejected without inserting event
+  ---
+  duration_ms: 10.902384
+  type: 'test'
+  ...
+# Subtest: works: each project has independent folder, nested folders and note
+ok 50 - works: each project has independent folder, nested folders and note
+  ---
+  duration_ms: 29.669186
+  type: 'test'
+  ...
+# Subtest: works: cross project folder creation refused
+ok 51 - works: cross project folder creation refused
+  ---
+  duration_ms: 56.766536
+  type: 'test'
+  ...
+# Subtest: works: task and milestone stored, completed ratio excludes cancelled
+ok 52 - works: task and milestone stored, completed ratio excludes cancelled
+  ---
+  duration_ms: 33.420905
+  type: 'test'
+  ...
+# Subtest: works: independent task accepted, nonproject task parent rejected
+ok 53 - works: independent task accepted, nonproject task parent rejected
+  ---
+  duration_ms: 26.337313
+  type: 'test'
+  ...
+# Subtest: works: optimistic update and stale write rejection
+ok 54 - works: optimistic update and stale write rejection
+  ---
+  duration_ms: 21.679232
+  type: 'test'
+  ...
+# Subtest: works: archive and restore with explicit state, no deletion
+ok 55 - works: archive and restore with explicit state, no deletion
+  ---
+  duration_ms: 29.480702
+  type: 'test'
+  ...
+# Subtest: works: native files store physical bytes and deduplicate
+ok 56 - works: native files store physical bytes and deduplicate
+  ---
+  duration_ms: 73.946486
+  type: 'test'
+  ...
+# Subtest: works: work file paths only through native channel, cross-owner refused
+ok 57 - works: work file paths only through native channel, cross-owner refused
+  ---
+  duration_ms: 18.115692
+  type: 'test'
+  ...
+# Subtest: works: file-free submission records actual and recording times separately
+ok 58 - works: file-free submission records actual and recording times separately
+  ---
+  duration_ms: 13.846006
+  type: 'test'
+  ...
+# Subtest: works: future submission and missing method rejected
+ok 59 - works: future submission and missing method rejected
+  ---
+  duration_ms: 16.430254
+  type: 'test'
+  ...
+# Subtest: works: pinned delivered version remains after revision and logical trash, export exact bytes
+ok 60 - works: pinned delivered version remains after revision and logical trash, export exact bytes
+  ---
+  duration_ms: 135.029066
+  type: 'test'
+  ...
+# Subtest: works: project submission and resubmission separate sealed snapshots
+ok 61 - works: project submission and resubmission separate sealed snapshots
+  ---
+  duration_ms: 48.287864
+  type: 'test'
+  ...
+# Subtest: works: another assignment file cannot be submitted or exported
+ok 62 - works: another assignment file cannot be submitted or exported
+  ---
+  duration_ms: 34.663616
+  type: 'test'
+  ...
+# Subtest: works: corrupted blob prevents submission and leaves no sealed record
+ok 63 - works: corrupted blob prevents submission and leaves no sealed record
+  ---
+  duration_ms: 42.940404
+  type: 'test'
+  ...
+# (node:34336) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: works: reopening database preserves files and submissions
+ok 64 - works: reopening database preserves files and submissions
+  ---
+  duration_ms: 33.738245
+  type: 'test'
+  ...
+# Subtest: works: real CLI routes work requests and returns persisted data
+ok 65 - works: real CLI routes work requests and returns persisted data
+  ---
+  duration_ms: 108.601194
+  type: 'test'
+  ...
+# Subtest: works: task deadline visible in calendar until project archived
+ok 66 - works: task deadline visible in calendar until project archived
+  ---
+  duration_ms: 57.962518
+  type: 'test'
+  ...
+1..66
+# tests 66
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4776.685387

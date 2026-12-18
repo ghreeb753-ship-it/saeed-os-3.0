@@ -1,0 +1,13 @@
+test_bad_cert (__main__.PreflightTests.test_bad_cert) ... ok
+test_invalid_package (__main__.PreflightTests.test_invalid_package) ... ok
+test_placeholder_identity (__main__.PreflightTests.test_placeholder_identity) ... ok
+test_sdk_detected_not_accepted (__main__.PreflightTests.test_sdk_detected_not_accepted) ... ok
+test_sdk_missing (__main__.PreflightTests.test_sdk_missing) ... ok
+test_sdk_partial (__main__.PreflightTests.test_sdk_partial) ... ok
+test_valid_identity (__main__.PreflightTests.test_valid_identity) ... ok
+test_version_monotonic (__main__.PreflightTests.test_version_monotonic) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.005s
+
+OK

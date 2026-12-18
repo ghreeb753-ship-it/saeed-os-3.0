@@ -1,0 +1,6 @@
+(node:15414) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"duplicate":false,"packageId":"00000000-0000-4000-8000-000000000101","count":10}
+(node:15447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"study":{"completedPages":0,"requiredPages":2,"completedPoints":0,"requiredPoints":0,"percent":0},"active":[{"kind":"assignment","n":1},{"kind":"exam","n":1},{"kind":"folder","n":1},{"kind":"goal","n":1},{"kind":"habit","n":1},{"kind":"html","n":1},{"kind":"lecture","n":7},{"kind":"lecture-series","n":1},{"kind":"note","n":1},{"kind":"project","n":1},{"kind":"subject","n":1},{"kind":"task","n":1}],"storage":{"objects":1,"bytes":3058},"finishedExams":0}

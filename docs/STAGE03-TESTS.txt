@@ -1,0 +1,347 @@
+
+> saeed-os-foundation@0.3.1 test
+> npm run build && node --test tests/*.test.mjs && python3 tools/check_baseline.py
+
+
+> saeed-os-foundation@0.3.1 build
+> tsc -p tsconfig.json && tsc -p tsconfig.database.json
+
+TAP version 13
+# Subtest: exactly five navigation destinations
+ok 1 - exactly five navigation destinations
+  ---
+  duration_ms: 4.770647
+  type: 'test'
+  ...
+# Subtest: stable identifier validation
+ok 2 - stable identifier validation
+  ---
+  duration_ms: 0.609092
+  type: 'test'
+  ...
+# Subtest: content hash validation
+ok 3 - content hash validation
+  ---
+  duration_ms: 0.658395
+  type: 'test'
+  ...
+# Subtest: contextual import remains in open folder
+ok 4 - contextual import remains in open folder
+  ---
+  duration_ms: 0.446451
+  type: 'test'
+  ...
+# Subtest: contextual import refuses override
+ok 5 - contextual import refuses override
+  ---
+  duration_ms: 0.31754
+  type: 'test'
+  ...
+# Subtest: reader page event accepted
+ok 6 - reader page event accepted
+  ---
+  duration_ms: 0.349908
+  type: 'test'
+  ...
+# Subtest: reader cannot select another entity
+ok 7 - reader cannot select another entity
+  ---
+  duration_ms: 0.258132
+  type: 'test'
+  ...
+# Subtest: reader cannot issue delete or database commands
+ok 8 - reader cannot issue delete or database commands
+  ---
+  duration_ms: 0.20249
+  type: 'test'
+  ...
+# Subtest: lesson cannot submit exam result
+ok 9 - lesson cannot submit exam result
+  ---
+  duration_ms: 0.488533
+  type: 'test'
+  ...
+# Subtest: exam answer accepted
+ok 10 - exam answer accepted
+  ---
+  duration_ms: 0.542854
+  type: 'test'
+  ...
+# Subtest: exam cannot claim arbitrary score
+ok 11 - exam cannot claim arbitrary score
+  ---
+  duration_ms: 0.361535
+  type: 'test'
+  ...
+# Subtest: invalid protocol version rejected
+ok 12 - invalid protocol version rejected
+  ---
+  duration_ms: 0.17509
+  type: 'test'
+  ...
+# Subtest: invalid input rejected
+ok 13 - invalid input rejected
+  ---
+  duration_ms: 0.260146
+  type: 'test'
+  ...
+# (node:1779) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: core: context rejects override and atomic batch inserts only inside open folder
+ok 14 - core: context rejects override and atomic batch inserts only inside open folder
+  ---
+  duration_ms: 16.181691
+  type: 'test'
+  ...
+# Subtest: core: invalid batch rolls back prior insert and event
+ok 15 - core: invalid batch rolls back prior insert and event
+  ---
+  duration_ms: 9.634492
+  type: 'test'
+  ...
+# Subtest: core: multiselect move, identity and stale version guard
+ok 16 - core: multiselect move, identity and stale version guard
+  ---
+  duration_ms: 15.569224
+  type: 'test'
+  ...
+# Subtest: core: cycle and overlapping selection rejected
+ok 17 - core: cycle and overlapping selection rejected
+  ---
+  duration_ms: 10.462207
+  type: 'test'
+  ...
+# Subtest: core: delete hides subtree; restoration preserves identities and point state
+ok 18 - core: delete hides subtree; restoration preserves identities and point state
+  ---
+  duration_ms: 17.404883
+  type: 'test'
+  ...
+# Subtest: core: point only and nonindependent points do not double count
+ok 19 - core: point only and nonindependent points do not double count
+  ---
+  duration_ms: 10.313898
+  type: 'test'
+  ...
+# Subtest: core: document tracking weights unique pages and ignores duplicate links
+ok 20 - core: document tracking weights unique pages and ignores duplicate links
+  ---
+  duration_ms: 15.675921
+  type: 'test'
+  ...
+# Subtest: core: page open updates position without completion, unauthorized input rejected
+ok 21 - core: page open updates position without completion, unauthorized input rejected
+  ---
+  duration_ms: 11.776486
+  type: 'test'
+  ...
+# Subtest: core: untracked reference cannot change progress
+ok 22 - core: untracked reference cannot change progress
+  ---
+  duration_ms: 14.56097
+  type: 'test'
+  ...
+# Subtest: core: moving tracked HTML preserves last page and progress
+ok 23 - core: moving tracked HTML preserves last page and progress
+  ---
+  duration_ms: 10.701674
+  type: 'test'
+  ...
+# Subtest: core: explicit reset preserves historic epoch; stale reader cannot resurrect it
+ok 24 - core: explicit reset preserves historic epoch; stale reader cannot resurrect it
+  ---
+  duration_ms: 10.891994
+  type: 'test'
+  ...
+# Subtest: core: document revision preserves stable pages and discards obsolete reading position
+ok 25 - core: document revision preserves stable pages and discards obsolete reading position
+  ---
+  duration_ms: 11.328331
+  type: 'test'
+  ...
+# Subtest: core: same-epoch merge union; concurrent reset conflicts; causal reset wins
+ok 26 - core: same-epoch merge union; concurrent reset conflicts; causal reset wins
+  ---
+  duration_ms: 0.8504
+  type: 'test'
+  ...
+# Subtest: core: rename retries idempotently and stale rename rejected
+ok 27 - core: rename retries idempotently and stale rename rejected
+  ---
+  duration_ms: 9.595925
+  type: 'test'
+  ...
+# Subtest: core: exceptional lecture postpone keeps original times, moves pending reminder
+ok 28 - core: exceptional lecture postpone keeps original times, moves pending reminder
+  ---
+  duration_ms: 30.699847
+  type: 'test'
+  ...
+# Subtest: core: attendance updates single identity and cancellation excludes it from statistics
+ok 29 - core: attendance updates single identity and cancellation excludes it from statistics
+  ---
+  duration_ms: 18.934548
+  type: 'test'
+  ...
+# Subtest: core: assignment without file and separate claimed submission time
+ok 30 - core: assignment without file and separate claimed submission time
+  ---
+  duration_ms: 8.440072
+  type: 'test'
+  ...
+# Subtest: core: project creation is atomic, project folders isolated from study
+ok 31 - core: project creation is atomic, project folders isolated from study
+  ---
+  duration_ms: 8.531227
+  type: 'test'
+  ...
+# Subtest: core: submitted version sealed and unrelated file rejected
+ok 32 - core: submitted version sealed and unrelated file rejected
+  ---
+  duration_ms: 7.758833
+  type: 'test'
+  ...
+# Subtest: core: today projection reflects current study, upcoming lecture and assignment
+ok 33 - core: today projection reflects current study, upcoming lecture and assignment
+  ---
+  duration_ms: 7.409005
+  type: 'test'
+  ...
+# (node:1785) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 01 fresh schema v2; foreign keys enabled and integrity verified
+ok 34 - 01 fresh schema v2; foreign keys enabled and integrity verified
+  ---
+  duration_ms: 9.713385
+  type: 'test'
+  ...
+# Subtest: 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+ok 35 - 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+  ---
+  duration_ms: 10.826056
+  type: 'test'
+  ...
+# Subtest: 03 failed migration rolls back schema and version
+ok 36 - 03 failed migration rolls back schema and version
+  ---
+  duration_ms: 6.045445
+  type: 'test'
+  ...
+# Subtest: 04 unsupported newer schema rejected
+ok 37 - 04 unsupported newer schema rejected
+  ---
+  duration_ms: 5.227253
+  type: 'test'
+  ...
+# Subtest: 05 identity remains stable across reopening disk DB
+ok 38 - 05 identity remains stable across reopening disk DB
+  ---
+  duration_ms: 33.048355
+  type: 'test'
+  ...
+# Subtest: 06 failed foreign key does not consume event or sequence
+ok 39 - 06 failed foreign key does not consume event or sequence
+  ---
+  duration_ms: 5.570652
+  type: 'test'
+  ...
+# Subtest: 07 retry same event is idempotent; payload collision rejected
+ok 40 - 07 retry same event is idempotent; payload collision rejected
+  ---
+  duration_ms: 6.820794
+  type: 'test'
+  ...
+# Subtest: 08 state, dependencies and sequence roll back when callback fails
+ok 41 - 08 state, dependencies and sequence roll back when callback fails
+  ---
+  duration_ms: 6.881213
+  type: 'test'
+  ...
+# Subtest: 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+ok 42 - 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+  ---
+  duration_ms: 11.135305
+  type: 'test'
+  ...
+# Subtest: 10 tombstone retains child relations; explicit restoration keeps same IDs
+ok 43 - 10 tombstone retains child relations; explicit restoration keeps same IDs
+  ---
+  duration_ms: 7.895236
+  type: 'test'
+  ...
+# Subtest: 11 immutable event log and causal dependencies
+ok 44 - 11 immutable event log and causal dependencies
+  ---
+  duration_ms: 6.581379
+  type: 'test'
+  ...
+# Subtest: 12 invalid UUID, time, kind, and nonfinite JSON rejected
+ok 45 - 12 invalid UUID, time, kind, and nonfinite JSON rejected
+  ---
+  duration_ms: 4.954208
+  type: 'test'
+  ...
+# Subtest: 13 one document linked twice, distinct pages per epoch; invalid page rejected
+ok 46 - 13 one document linked twice, distinct pages per epoch; invalid page rejected
+  ---
+  duration_ms: 7.912601
+  type: 'test'
+  ...
+# Subtest: 14 reset head retains old epoch; reading position constrained to document
+ok 47 - 14 reset head retains old epoch; reading position constrained to document
+  ---
+  duration_ms: 6.457216
+  type: 'test'
+  ...
+# Subtest: 15 blob availability distinct from references and hard deletion is constrained
+ok 48 - 15 blob availability distinct from references and hard deletion is constrained
+  ---
+  duration_ms: 7.445219
+  type: 'test'
+  ...
+# Subtest: 16 calendar exception uniqueness and typed relationships
+ok 49 - 16 calendar exception uniqueness and typed relationships
+  ---
+  duration_ms: 7.152164
+  type: 'test'
+  ...
+# Subtest: 17 sealed submitted file remains original when working version changes
+ok 50 - 17 sealed submitted file remains original when working version changes
+  ---
+  duration_ms: 7.435574
+  type: 'test'
+  ...
+# Subtest: 18 project folder must have correct type and unique ownership
+ok 51 - 18 project folder must have correct type and unique ownership
+  ---
+  duration_ms: 6.658854
+  type: 'test'
+  ...
+# Subtest: 19 habit contribution source dedup and values constrained
+ok 52 - 19 habit contribution source dedup and values constrained
+  ---
+  duration_ms: 7.446161
+  type: 'test'
+  ...
+# Subtest: 20 exam attempt cannot answer question from another revision; invalid score rejected
+ok 53 - 20 exam attempt cannot answer question from another revision; invalid score rejected
+  ---
+  duration_ms: 8.147248
+  type: 'test'
+  ...
+# Subtest: 21 source legacy ID mapped uniquely to stable entity
+ok 54 - 21 source legacy ID mapped uniquely to stable entity
+  ---
+  duration_ms: 6.139003
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 397.537965
+Baseline: 51 sections, 269 unique requirement groups, stages 1–20 mapped; no unsupported completion claims.

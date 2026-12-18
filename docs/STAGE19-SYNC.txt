@@ -1,0 +1,120 @@
+TAP version 13
+# (node:33075) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: sync: real study metadata, original identity, and tombstone roundtrip
+ok 1 - sync: real study metadata, original identity, and tombstone roundtrip
+  ---
+  duration_ms: 145.017377
+  type: 'test'
+  ...
+# Subtest: sync: duplicate event retry does not duplicate rows
+ok 2 - sync: duplicate event retry does not duplicate rows
+  ---
+  duration_ms: 39.151583
+  type: 'test'
+  ...
+# Subtest: sync: independent page completions merge and preserve per-device position
+ok 3 - sync: independent page completions merge and preserve per-device position
+  ---
+  duration_ms: 100.072635
+  type: 'test'
+  ...
+# Subtest: sync: old epoch completion cannot undo explicit reset
+ok 4 - sync: old epoch completion cannot undo explicit reset
+  ---
+  duration_ms: 81.21461
+  type: 'test'
+  ...
+# Subtest: sync: concurrent resets remain visible as conflicts without overwriting
+ok 5 - sync: concurrent resets remain visible as conflicts without overwriting
+  ---
+  duration_ms: 71.787613
+  type: 'test'
+  ...
+# Subtest: sync: concurrent title edits preserve local changes and incoming payload
+ok 6 - sync: concurrent title edits preserve local changes and incoming payload
+  ---
+  duration_ms: 41.156738
+  type: 'test'
+  ...
+# Subtest: sync: unsupported event retained but not acknowledged
+ok 7 - sync: unsupported event retained but not acknowledged
+  ---
+  duration_ms: 35.050442
+  type: 'test'
+  ...
+# Subtest: sync: sequence gap not acknowledged and retry succeeds after predecessor
+ok 8 - sync: sequence gap not acknowledged and retry succeeds after predecessor
+  ---
+  duration_ms: 68.759401
+  type: 'test'
+  ...
+# Subtest: sync: altered duplicate rejected
+ok 9 - sync: altered duplicate rejected
+  ---
+  duration_ms: 42.674798
+  type: 'test'
+  ...
+# Subtest: sync: peer revocation blocks ingestion
+ok 10 - sync: peer revocation blocks ingestion
+  ---
+  duration_ms: 30.270464
+  type: 'test'
+  ...
+# Subtest: sync: TLS roundtrip with independent databases, resumable actual file and verified hash
+ok 11 - sync: TLS roundtrip with independent databases, resumable actual file and verified hash
+  ---
+  duration_ms: 412.634756
+  type: 'test'
+  ...
+# Subtest: sync: TLS rejects wrong secret and revoked peer
+ok 12 - sync: TLS rejects wrong secret and revoked peer
+  ---
+  duration_ms: 79.758662
+  type: 'test'
+  ...
+# Subtest: sync: corrupt chunk rejected, no available object
+ok 13 - sync: corrupt chunk rejected, no available object
+  ---
+  duration_ms: 60.018455
+  type: 'test'
+  ...
+# Subtest: sync: full-object hash verified even if chunk checksum valid
+ok 14 - sync: full-object hash verified even if chunk checksum valid
+  ---
+  duration_ms: 61.840075
+  type: 'test'
+  ...
+# Subtest: sync: inbox conflict survives database reopen
+ok 15 - sync: inbox conflict survives database reopen
+  ---
+  duration_ms: 43.690473
+  type: 'test'
+  ...
+# Subtest: sync: TLS rejects a different certificate
+ok 16 - sync: TLS rejects a different certificate
+  ---
+  duration_ms: 152.07335
+  type: 'test'
+  ...
+# Subtest: sync audit: export selects only missing events with bounded ordered batches
+ok 17 - sync audit: export selects only missing events with bounded ordered batches
+  ---
+  duration_ms: 297.884177
+  type: 'test'
+  ...
+# Subtest: sync audit: multiple origin cursors remain independently filtered and ordered
+ok 18 - sync audit: multiple origin cursors remain independently filtered and ordered
+  ---
+  duration_ms: 42.072075
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1894.573125

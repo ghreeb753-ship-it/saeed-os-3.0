@@ -1,0 +1,9 @@
+package org.saeedos.host;
+import java.io.*;import java.nio.file.*;import java.util.zip.*;
+/** JVM tests of the same bounded reader shipped to Android; no Android API needed. */
+public final class MetadataArchiveTest {
+  static byte[] zip(String[] names,byte[][] contents)throws Exception{ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(ZipOutputStream z=new ZipOutputStream(bytes)){for(int i=0;i<names.length;i++){z.putNextEntry(new ZipEntry(names[i]));z.write(contents[i]);z.closeEntry();}}return bytes.toByteArray();}
+  static String read(byte[] raw,File root)throws Exception{return MetadataArchive.read(new ByteArrayInputStream(raw),root);}
+  static void reject(byte[] raw,File root)throws Exception{try{read(raw,root);throw new AssertionError("invalid package accepted");}catch(IOException expected){}}
+  public static void main(String[] args)throws Exception{File root=Files.createTempDirectory("saeed-zip-test").toFile();try{String m="{\"title\":\"اختبار\"}";byte[] data=m.getBytes(java.nio.charset.StandardCharsets.UTF_8);if(!m.equals(read(zip(new String[]{"manifest.json"},new byte[][]{data}),root)))throw new AssertionError("UTF8");reject(zip(new String[]{"../manifest.json"},new byte[][]{data}),root);reject(zip(new String[]{"manifest.json","assets/file.txt"},new byte[][]{data,data}),root);reject(zip(new String[]{"manifest.json"},new byte[][]{{(byte)0xc0,(byte)0xaf}}),root);reject(new byte[]{1,2,3},root);reject(new byte[MetadataArchive.ARCHIVE_LIMIT+1],root);reject(zip(new String[]{"manifest.json"},new byte[][]{new byte[MetadataArchive.LIMIT+1]}),root);byte[] truncated=zip(new String[]{"manifest.json"},new byte[][]{data});reject(java.util.Arrays.copyOf(truncated,truncated.length-10),root);if(root.list().length!=0)throw new AssertionError("temporary files remain");System.out.println("8 archive cases passed; temporary files cleaned");}finally{Files.delete(root.toPath());}}
+}

@@ -1,0 +1,330 @@
+TAP version 13
+# (node:27423) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile domains: generated SQL allowlist supports all exercised branches via native surrogate
+ok 1 - mobile domains: generated SQL allowlist supports all exercised branches via native surrogate
+  ---
+  duration_ms: 160.52066
+  type: 'test'
+  ...
+# Subtest: mobile calendar: recurring lectures linked to subject and exact desktop projection
+ok 2 - mobile calendar: recurring lectures linked to subject and exact desktop projection
+  ---
+  duration_ms: 12.969137
+  type: 'test'
+  ...
+# Subtest: mobile calendar: postpone one lecture, preserve original and move reminder
+ok 3 - mobile calendar: postpone one lecture, preserve original and move reminder
+  ---
+  duration_ms: 16.494158
+  type: 'test'
+  ...
+# Subtest: mobile calendar: attendance update, cancelled lecture excluded and no duplicate
+ok 4 - mobile calendar: attendance update, cancelled lecture excluded and no duplicate
+  ---
+  duration_ms: 18.834443
+  type: 'test'
+  ...
+# Subtest: mobile calendar: exceptional and personal events, stale update atomic rollback
+ok 5 - mobile calendar: exceptional and personal events, stale update atomic rollback
+  ---
+  duration_ms: 13.681181
+  type: 'test'
+  ...
+# Subtest: mobile works: assignments, independent project folder and tasks
+ok 6 - mobile works: assignments, independent project folder and tasks
+  ---
+  duration_ms: 8.967431
+  type: 'test'
+  ...
+# Subtest: mobile works: nested folder and note, foreign project rejection
+ok 7 - mobile works: nested folder and note, foreign project rejection
+  ---
+  duration_ms: 9.510085
+  type: 'test'
+  ...
+# Subtest: mobile works: seal no-file submissions, retain recorded time and reject unverified files
+ok 8 - mobile works: seal no-file submissions, retain recorded time and reject unverified files
+  ---
+  duration_ms: 9.113192
+  type: 'test'
+  ...
+# Subtest: mobile works: archive hides tasks from calendar, restoration returns them
+ok 9 - mobile works: archive hides tasks from calendar, restoration returns them
+  ---
+  duration_ms: 15.414303
+  type: 'test'
+  ...
+# Subtest: mobile personal: fractional habits and idempotent activity, freeze and unfreeze
+ok 10 - mobile personal: fractional habits and idempotent activity, freeze and unfreeze
+  ---
+  duration_ms: 13.683635
+  type: 'test'
+  ...
+# Subtest: mobile personal: goals, notes, archive and matching desktop data
+ok 11 - mobile personal: goals, notes, archive and matching desktop data
+  ---
+  duration_ms: 11.175432
+  type: 'test'
+  ...
+# Subtest: mobile domains: durable data across reopen and shared Today view
+ok 12 - mobile domains: durable data across reopen and shared Today view
+  ---
+  duration_ms: 24.667813
+  type: 'test'
+  ...
+# Subtest: mobile domains: deny unknown actions, exams, file operations, non-finite numbers, arbitrary SQL
+ok 13 - mobile domains: deny unknown actions, exams, file operations, non-finite numbers, arbitrary SQL
+  ---
+  duration_ms: 4.320829
+  type: 'test'
+  ...
+# Subtest: mobile domains: generated UI and bridge source checks, not native runtime
+ok 14 - mobile domains: generated UI and bridge source checks, not native runtime
+  ---
+  duration_ms: 295.780735
+  type: 'test'
+  ...
+# (node:27424) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile integration: import exam, withhold key, preserve attempt across reopen
+ok 15 - mobile integration: import exam, withhold key, preserve attempt across reopen
+  ---
+  duration_ms: 101.170107
+  type: 'test'
+  ...
+# Subtest: mobile integration: grading, immutable finished answer and retry wrong
+ok 16 - mobile integration: grading, immutable finished answer and retry wrong
+  ---
+  duration_ms: 32.719998
+  type: 'test'
+  ...
+# Subtest: mobile integration: revisions preserve original attempt, reject changed same revision
+ok 17 - mobile integration: revisions preserve original attempt, reject changed same revision
+  ---
+  duration_ms: 36.710969
+  type: 'test'
+  ...
+# Subtest: mobile integration: reject raw score and unsupported commands
+ok 18 - mobile integration: reject raw score and unsupported commands
+  ---
+  duration_ms: 27.161866
+  type: 'test'
+  ...
+# Subtest: mobile integration: mixed metadata package, stable IDs, duplicate receipt
+ok 19 - mobile integration: mixed metadata package, stable IDs, duplicate receipt
+  ---
+  duration_ms: 218.122158
+  type: 'test'
+  ...
+# Subtest: mobile integration: contextual package import and foreign destination denial
+ok 20 - mobile integration: contextual package import and foreign destination denial
+  ---
+  duration_ms: 25.976761
+  type: 'test'
+  ...
+# Subtest: mobile integration: whole import rolls back on unsupported kind
+ok 21 - mobile integration: whole import rolls back on unsupported kind
+  ---
+  duration_ms: 9.140237
+  type: 'test'
+  ...
+# Subtest: mobile integration: rejects attached resources before DB writes
+ok 22 - mobile integration: rejects attached resources before DB writes
+  ---
+  duration_ms: 8.500941
+  type: 'test'
+  ...
+# Subtest: mobile integration: title update requires confirmation and version
+ok 23 - mobile integration: title update requires confirmation and version
+  ---
+  duration_ms: 12.61327
+  type: 'test'
+  ...
+# Subtest: mobile integration: search literal text, trash and hidden descendants
+ok 24 - mobile integration: search literal text, trash and hidden descendants
+  ---
+  duration_ms: 11.592709
+  type: 'test'
+  ...
+# Subtest: mobile integration: archived items omitted from search and statistics
+ok 25 - mobile integration: archived items omitted from search and statistics
+  ---
+  duration_ms: 9.734707
+  type: 'test'
+  ...
+# Subtest: mobile integration: generated source parses
+ok 26 - mobile integration: generated source parses
+  ---
+  duration_ms: 451.24764
+  type: 'test'
+  ...
+# (node:27430) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile study: SQL manifest has fixed IDs, correct modes and bound arity
+ok 27 - mobile study: SQL manifest has fixed IDs, correct modes and bound arity
+  ---
+  duration_ms: 57.912613
+  type: 'test'
+  ...
+# Subtest: mobile study: root, arbitrary nesting, typed null and matching desktop projection
+ok 28 - mobile study: root, arbitrary nesting, typed null and matching desktop projection
+  ---
+  duration_ms: 50.482404
+  type: 'test'
+  ...
+# Subtest: mobile study: stale selection and target mismatch roll back all writes
+ok 29 - mobile study: stale selection and target mismatch roll back all writes
+  ---
+  duration_ms: 24.842772
+  type: 'test'
+  ...
+# Subtest: mobile study: point, rename, delete and restore preserve permanent identity
+ok 30 - mobile study: point, rename, delete and restore preserve permanent identity
+  ---
+  duration_ms: 48.442899
+  type: 'test'
+  ...
+# Subtest: mobile study: moved items append after destination sort keys (prior core regression)
+ok 31 - mobile study: moved items append after destination sort keys (prior core regression)
+  ---
+  duration_ms: 20.126587
+  type: 'test'
+  ...
+# Subtest: mobile study: multi-move and cycle rejection
+ok 32 - mobile study: multi-move and cycle rejection
+  ---
+  duration_ms: 26.776436
+  type: 'test'
+  ...
+# Subtest: mobile study: sort all items and reject partial reorder
+ok 33 - mobile study: sort all items and reject partial reorder
+  ---
+  duration_ms: 12.009055
+  type: 'test'
+  ...
+# Subtest: mobile study: native verified HTML descriptor imports and deduplicates, matching desktop metadata
+ok 34 - mobile study: native verified HTML descriptor imports and deduplicates, matching desktop metadata
+  ---
+  duration_ms: 22.333837
+  type: 'test'
+  ...
+# Subtest: mobile study: HTML open, complete and resume with no double count
+ok 35 - mobile study: HTML open, complete and resume with no double count
+  ---
+  duration_ms: 23.7409
+  type: 'test'
+  ...
+# Subtest: mobile study: invalid messages, foreign page and stale epochs rejected without event
+ok 36 - mobile study: invalid messages, foreign page and stale epochs rejected without event
+  ---
+  duration_ms: 13.201762
+  type: 'test'
+  ...
+# Subtest: mobile study: copied folder shares document progress and attachment bytes metadata
+ok 37 - mobile study: copied folder shares document progress and attachment bytes metadata
+  ---
+  duration_ms: 24.979554
+  type: 'test'
+  ...
+# Subtest: mobile study: ordinary HTML untracked; revision collision and invalid metadata rejected
+ok 38 - mobile study: ordinary HTML untracked; revision collision and invalid metadata rejected
+  ---
+  duration_ms: 31.417149
+  type: 'test'
+  ...
+# Subtest: mobile study: typed bridge rejects unknown SQL and rolls back an entire command
+ok 39 - mobile study: typed bridge rejects unknown SQL and rolls back an entire command
+  ---
+  duration_ms: 8.899199
+  type: 'test'
+  ...
+# Subtest: mobile study: file descriptors reject unsafe names, package masquerade and oversize
+ok 40 - mobile study: file descriptors reject unsafe names, package masquerade and oversize
+  ---
+  duration_ms: 6.86375
+  type: 'test'
+  ...
+# Subtest: mobile study: durable SQLite persists events and reading state after reopen
+ok 41 - mobile study: durable SQLite persists events and reading state after reopen
+  ---
+  duration_ms: 52.46755
+  type: 'test'
+  ...
+# Subtest: mobile study: native source boundary checks (not runtime tests)
+ok 42 - mobile study: native source boundary checks (not runtime tests)
+  ---
+  duration_ms: 133.69102
+  type: 'test'
+  ...
+# (node:27686) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile: five routes in RTL reading order, exclusive FAB visibility
+ok 43 - mobile: five routes in RTL reading order, exclusive FAB visibility
+  ---
+  duration_ms: 13.466889
+  type: 'test'
+  ...
+# Subtest: mobile: preference persistence, safe defaults, reorder and hide empty with 0 progress
+ok 44 - mobile: preference persistence, safe defaults, reorder and hide empty with 0 progress
+  ---
+  duration_ms: 1.041823
+  type: 'test'
+  ...
+# Subtest: mobile: shared model has six theme values, invalid preferences rejected
+ok 45 - mobile: shared model has six theme values, invalid preferences rejected
+  ---
+  duration_ms: 0.459821
+  type: 'test'
+  ...
+# Subtest: mobile: generated migrations preserve trigger bodies and match actual SQLite schema
+ok 46 - mobile: generated migrations preserve trigger bodies and match actual SQLite schema
+  ---
+  duration_ms: 10.340865
+  type: 'test'
+  ...
+# Subtest: mobile: bridge rejects writes, unknown SQL, invalid parameters and native errors
+ok 47 - mobile: bridge rejects writes, unknown SQL, invalid parameters and native errors
+  ---
+  duration_ms: 0.633378
+  type: 'test'
+  ...
+# Subtest: mobile: empty snapshot equals desktop without mock content
+ok 48 - mobile: empty snapshot equals desktop without mock content
+  ---
+  duration_ms: 6.911185
+  type: 'test'
+  ...
+# Subtest: mobile: identical progress and last reading including duplicate HTML and independent points
+ok 49 - mobile: identical progress and last reading including duplicate HTML and independent points
+  ---
+  duration_ms: 15.96904
+  type: 'test'
+  ...
+# Subtest: mobile: real assignments, projects and postponed lectures match desktop
+ok 50 - mobile: real assignments, projects and postponed lectures match desktop
+  ---
+  duration_ms: 20.639838
+  type: 'test'
+  ...
+# Subtest: mobile: native read queries have unique IDs and bound placeholders
+ok 51 - mobile: native read queries have unique IDs and bound placeholders
+  ---
+  duration_ms: 0.437648
+  type: 'test'
+  ...
+# Subtest: mobile: trusted shell assets and native source static checks (not native runtime)
+ok 52 - mobile: trusted shell assets and native source static checks (not native runtime)
+  ---
+  duration_ms: 127.574627
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 52
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14377.856107

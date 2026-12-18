@@ -1,0 +1,5 @@
+(node:35148) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+1000 independent local folder events (in-memory SQLite) elapsed ms: 236.7
+20 missing events selected from 1000 elapsed ms: 1.40
+Returned: 20 first: 951 last: 970

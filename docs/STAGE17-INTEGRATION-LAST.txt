@@ -1,0 +1,66 @@
+TAP version 13
+# (node:30357) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration native exam works with existing attempt service
+ok 1 - integration native exam works with existing attempt service
+  ---
+  duration_ms: 1893.079723
+  type: 'test'
+  ...
+# Subtest: integration global search literal wildcard and hidden ancestors
+ok 2 - integration global search literal wildcard and hidden ancestors
+  ---
+  duration_ms: 1922.636512
+  type: 'test'
+  ...
+# Subtest: integration backup snapshot verifies actual content and reopens independently
+ok 3 - integration backup snapshot verifies actual content and reopens independently
+  ---
+  duration_ms: 2004.76679
+  type: 'test'
+  ...
+# Subtest: integration backup refuses overwrite and detects altered snapshot
+ok 4 - integration backup refuses overwrite and detects altered snapshot
+  ---
+  duration_ms: 20.321963
+  type: 'test'
+  ...
+# Subtest: integration backup refuses missing object and removes incomplete directory
+ok 5 - integration backup refuses missing object and removes incomplete directory
+  ---
+  duration_ms: 1853.075463
+  type: 'test'
+  ...
+# Subtest: integration statistics counts real active entities
+ok 6 - integration statistics counts real active entities
+  ---
+  duration_ms: 1997.799298
+  type: 'test'
+  ...
+# Subtest: integration creates stable weekly lecture occurrences and can postpone with explicit consent
+ok 7 - integration creates stable weekly lecture occurrences and can postpone with explicit consent
+  ---
+  duration_ms: 4386.737864
+  type: 'test'
+  ...
+# Subtest: integration actual attachment is stored and linked to version
+ok 8 - integration actual attachment is stored and linked to version
+  ---
+  duration_ms: 1844.656395
+  type: 'test'
+  ...
+# Subtest: integration verified backup restores only into new directory without changing original
+ok 9 - integration verified backup restores only into new directory without changing original
+  ---
+  duration_ms: 1780.482538
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17861.365973

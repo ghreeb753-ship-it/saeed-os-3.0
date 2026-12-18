@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "packages",
+    "outDir": "dist/db"
+  },
+  "include": [
+    "packages/database/src/**/*.ts",
+    "packages/contracts/src/**/*.ts",
+    "packages/core/src/**/*.ts",
+    "packages/vault/src/**/*.ts",
+    "packages/protocols/src/**/*.ts"
+  ]
+}

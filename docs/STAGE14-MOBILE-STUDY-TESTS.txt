@@ -1,0 +1,108 @@
+TAP version 13
+# (node:19025) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile study: SQL manifest has fixed IDs, correct modes and bound arity
+ok 1 - mobile study: SQL manifest has fixed IDs, correct modes and bound arity
+  ---
+  duration_ms: 18.698845
+  type: 'test'
+  ...
+# Subtest: mobile study: root, arbitrary nesting, typed null and matching desktop projection
+ok 2 - mobile study: root, arbitrary nesting, typed null and matching desktop projection
+  ---
+  duration_ms: 20.472364
+  type: 'test'
+  ...
+# Subtest: mobile study: stale selection and target mismatch roll back all writes
+ok 3 - mobile study: stale selection and target mismatch roll back all writes
+  ---
+  duration_ms: 13.111302
+  type: 'test'
+  ...
+# Subtest: mobile study: point, rename, delete and restore preserve permanent identity
+ok 4 - mobile study: point, rename, delete and restore preserve permanent identity
+  ---
+  duration_ms: 17.472678
+  type: 'test'
+  ...
+# Subtest: mobile study: moved items append after destination sort keys (prior core regression)
+ok 5 - mobile study: moved items append after destination sort keys (prior core regression)
+  ---
+  duration_ms: 14.10103
+  type: 'test'
+  ...
+# Subtest: mobile study: multi-move and cycle rejection
+ok 6 - mobile study: multi-move and cycle rejection
+  ---
+  duration_ms: 15.397792
+  type: 'test'
+  ...
+# Subtest: mobile study: sort all items and reject partial reorder
+ok 7 - mobile study: sort all items and reject partial reorder
+  ---
+  duration_ms: 10.393054
+  type: 'test'
+  ...
+# Subtest: mobile study: native verified HTML descriptor imports and deduplicates, matching desktop metadata
+ok 8 - mobile study: native verified HTML descriptor imports and deduplicates, matching desktop metadata
+  ---
+  duration_ms: 22.191551
+  type: 'test'
+  ...
+# Subtest: mobile study: HTML open, complete and resume with no double count
+ok 9 - mobile study: HTML open, complete and resume with no double count
+  ---
+  duration_ms: 21.054837
+  type: 'test'
+  ...
+# Subtest: mobile study: invalid messages, foreign page and stale epochs rejected without event
+ok 10 - mobile study: invalid messages, foreign page and stale epochs rejected without event
+  ---
+  duration_ms: 11.613273
+  type: 'test'
+  ...
+# Subtest: mobile study: copied folder shares document progress and attachment bytes metadata
+ok 11 - mobile study: copied folder shares document progress and attachment bytes metadata
+  ---
+  duration_ms: 21.166782
+  type: 'test'
+  ...
+# Subtest: mobile study: ordinary HTML untracked; revision collision and invalid metadata rejected
+ok 12 - mobile study: ordinary HTML untracked; revision collision and invalid metadata rejected
+  ---
+  duration_ms: 19.381026
+  type: 'test'
+  ...
+# Subtest: mobile study: typed bridge rejects unknown SQL and rolls back an entire command
+ok 13 - mobile study: typed bridge rejects unknown SQL and rolls back an entire command
+  ---
+  duration_ms: 5.677024
+  type: 'test'
+  ...
+# Subtest: mobile study: file descriptors reject unsafe names, package masquerade and oversize
+ok 14 - mobile study: file descriptors reject unsafe names, package masquerade and oversize
+  ---
+  duration_ms: 4.372711
+  type: 'test'
+  ...
+# Subtest: mobile study: durable SQLite persists events and reading state after reopen
+ok 15 - mobile study: durable SQLite persists events and reading state after reopen
+  ---
+  duration_ms: 39.399516
+  type: 'test'
+  ...
+# Subtest: mobile study: native source boundary checks (not runtime tests)
+ok 16 - mobile study: native source boundary checks (not runtime tests)
+  ---
+  duration_ms: 116.112442
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5964.825493

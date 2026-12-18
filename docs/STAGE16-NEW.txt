@@ -1,0 +1,84 @@
+TAP version 13
+# (node:25507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile integration: import exam, withhold key, preserve attempt across reopen
+ok 1 - mobile integration: import exam, withhold key, preserve attempt across reopen
+  ---
+  duration_ms: 47.120736
+  type: 'test'
+  ...
+# Subtest: mobile integration: grading, immutable finished answer and retry wrong
+ok 2 - mobile integration: grading, immutable finished answer and retry wrong
+  ---
+  duration_ms: 17.029823
+  type: 'test'
+  ...
+# Subtest: mobile integration: revisions preserve original attempt, reject changed same revision
+ok 3 - mobile integration: revisions preserve original attempt, reject changed same revision
+  ---
+  duration_ms: 6.56502
+  type: 'test'
+  ...
+# Subtest: mobile integration: reject raw score and unsupported commands
+ok 4 - mobile integration: reject raw score and unsupported commands
+  ---
+  duration_ms: 4.128592
+  type: 'test'
+  ...
+# Subtest: mobile integration: mixed metadata package, stable IDs, duplicate receipt
+ok 5 - mobile integration: mixed metadata package, stable IDs, duplicate receipt
+  ---
+  duration_ms: 52.70268
+  type: 'test'
+  ...
+# Subtest: mobile integration: contextual package import and foreign destination denial
+ok 6 - mobile integration: contextual package import and foreign destination denial
+  ---
+  duration_ms: 14.048179
+  type: 'test'
+  ...
+# Subtest: mobile integration: whole import rolls back on unsupported kind
+ok 7 - mobile integration: whole import rolls back on unsupported kind
+  ---
+  duration_ms: 4.196393
+  type: 'test'
+  ...
+# Subtest: mobile integration: rejects attached resources before DB writes
+ok 8 - mobile integration: rejects attached resources before DB writes
+  ---
+  duration_ms: 4.741691
+  type: 'test'
+  ...
+# Subtest: mobile integration: title update requires confirmation and version
+ok 9 - mobile integration: title update requires confirmation and version
+  ---
+  duration_ms: 6.64636
+  type: 'test'
+  ...
+# Subtest: mobile integration: search literal text, trash and hidden descendants
+ok 10 - mobile integration: search literal text, trash and hidden descendants
+  ---
+  duration_ms: 8.085351
+  type: 'test'
+  ...
+# Subtest: mobile integration: archived items omitted from search and statistics
+ok 11 - mobile integration: archived items omitted from search and statistics
+  ---
+  duration_ms: 6.826007
+  type: 'test'
+  ...
+# Subtest: mobile integration: generated source parses
+ok 12 - mobile integration: generated source parses
+  ---
+  duration_ms: 193.985574
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5151.244146

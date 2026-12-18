@@ -1,0 +1,187 @@
+{
+  "format": "saeed.package",
+  "version": 1,
+  "packageId": "00000000-0000-4000-8000-000000000100",
+  "title": "مثال حزمة مختلطة",
+  "items": [
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "kind": "subject",
+      "operation": "create",
+      "parentId": null,
+      "title": "البرمجة",
+      "data": {},
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "kind": "html",
+      "operation": "create",
+      "parentId": "00000000-0000-4000-8000-000000000010",
+      "title": "درس ثنائي اللغة",
+      "data": {
+        "metadata": {
+          "format": "saeed.html",
+          "version": 1,
+          "contentId": "00000000-0000-4000-8000-000000000001",
+          "revision": 1,
+          "title": "درس ثنائي اللغة",
+          "pages": [
+            "intro",
+            "exercise"
+          ],
+          "language": "ar"
+        }
+      },
+      "assets": [
+        "assets/lesson.html"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "kind": "exam",
+      "operation": "create",
+      "parentId": "00000000-0000-4000-8000-000000000010",
+      "title": "اختبار تدريبي",
+      "data": {
+        "metadata": {
+          "format": "saeed.exam",
+          "version": 1,
+          "contentId": "00000000-0000-4000-8000-000000000002",
+          "revision": 1,
+          "title": "اختبار تدريبي",
+          "questions": [
+            {
+              "id": "q1",
+              "type": "single",
+              "prompt": "كم 2 + 2؟",
+              "points": 1,
+              "grading": "exact",
+              "options": [
+                {
+                  "id": "a",
+                  "text": "4"
+                },
+                {
+                  "id": "b",
+                  "text": "5"
+                }
+              ],
+              "correct": [
+                "a"
+              ],
+              "explanation": "2 + 2 = 4"
+            },
+            {
+              "id": "q2",
+              "type": "text",
+              "prompt": "اشرح مفهوم المتغير",
+              "points": 2,
+              "grading": "manual"
+            }
+          ]
+        }
+      },
+      "assets": [
+        "assets/exam.html"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "kind": "lecture-series",
+      "operation": "create",
+      "parentId": null,
+      "title": "جدول البرمجة",
+      "data": {
+        "weekday": 1,
+        "localTime": "09:00",
+        "timeZone": "Asia/Aden",
+        "durationMinutes": 60,
+        "subjectId": "00000000-0000-4000-8000-000000000010"
+      },
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "kind": "assignment",
+      "operation": "create",
+      "parentId": null,
+      "title": "تكليف البرمجة",
+      "data": {
+        "dueAt": "2027-01-01T12:00:00.000Z",
+        "subjectId": "00000000-0000-4000-8000-000000000010"
+      },
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "kind": "project",
+      "operation": "create",
+      "parentId": null,
+      "title": "مشروع الفصل",
+      "data": {},
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000016",
+      "kind": "task",
+      "operation": "create",
+      "parentId": "00000000-0000-4000-8000-000000000015",
+      "title": "مراجعة الفصل",
+      "data": {},
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000017",
+      "kind": "habit",
+      "operation": "create",
+      "parentId": null,
+      "title": "المذاكرة",
+      "data": {
+        "frequency": "daily"
+      },
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000018",
+      "kind": "goal",
+      "operation": "create",
+      "parentId": null,
+      "title": "إنجاز الفصل",
+      "data": {},
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000019",
+      "kind": "note",
+      "operation": "create",
+      "parentId": null,
+      "title": "ملاحظات",
+      "data": {},
+      "assets": []
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000020",
+      "kind": "study-plan",
+      "operation": "create",
+      "parentId": null,
+      "title": "خطة مراجعة",
+      "data": {},
+      "assets": []
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/lesson.html",
+      "sha256": "096026e5af26cd70c658748957dbd7a195b0bb1df1ffac38ba0d351a1eb1ae55",
+      "size": 3058,
+      "mediaType": "text/html"
+    },
+    {
+      "path": "assets/exam.html",
+      "sha256": "5e1995ff2ac0bc3b91b73f5036a68253efad7e566e6e595e26f123eabdb47dd4",
+      "size": 2747,
+      "mediaType": "text/html"
+    }
+  ]
+}

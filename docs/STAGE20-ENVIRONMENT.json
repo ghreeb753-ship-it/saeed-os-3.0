@@ -1,0 +1,23 @@
+{
+  "host": "Linux",
+  "architecture": "x86_64",
+  "tools": {
+    "node": "/opt/nvm/versions/node/v22.16.0/bin/node",
+    "npm": "/opt/nvm/versions/node/v22.16.0/bin/npm",
+    "tsc": "/opt/nvm/versions/node/v22.16.0/bin/tsc",
+    "java": "/usr/bin/java",
+    "javac": "/usr/bin/javac",
+    "gradle": null,
+    "dotnet": null,
+    "pwsh": null,
+    "adb": null
+  },
+  "sdk": {
+    "root": "/home/oai/Android/Sdk",
+    "api35": false,
+    "build_tools_35": null
+  },
+  "android_prerequisites_detected": false,
+  "windows_prerequisites_detected": false,
+  "product_release_verified": false
+}

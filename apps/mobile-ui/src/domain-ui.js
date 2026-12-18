@@ -1,0 +1,10 @@
+import {studyAdapter} from './study-adapter.js';
+import {domainCommand} from './domain-service.js';
+import {createCalendar} from './calendar-panel.js';
+import {createWorks} from './works-panel.js';
+import {mountMobileTools} from './integration-ui.js';
+import {createPersonal} from './personal-panel.js';
+export function createDomains({changed}){let init=null;async function engine(){if(!init)init=(async()=>{const r=await fetch('/study-queries.json',{cache:'no-store'});if(!r.ok||!window.SaeedStudy)throw Error('native bridge unavailable');return studyAdapter(await r.json(),(a,b)=>window.SaeedStudy.call(a,b));})().catch(e=>{init=null;throw e;});return init;}
+ const call=domain=>async(r,native=false)=>{if(native)throw Error('native work files pending');const adapter=await engine(),result=adapter.run(db=>domainCommand(db,domain==='personal'&&(r.action==='read'||r.action.startsWith('exam.')||r.action==='item.archive'&&r.kind==='exam')?'exams':domain,r));if(!['read','detail','habit.stats','exam.read','search','archive','trash','statistics'].includes(r.action))changed();return result;};
+ const panels={calendar:createCalendar(call('calendar')),works:createWorks(call('works')),more:createPersonal(call('personal'))};
+ return {mount(page,container,lang){const root=document.createElement('section');root.className='mobile-domain';container.append(root);if(page==='works'){const note=document.createElement('p');note.className='muted';note.textContent=page==='works'?(lang==='ar'?'توثيق التسليم دون مرفقات متاح؛ إضافة الملفات والتحقق منها وتصديرها قيد التكامل.':'Submission without files is available; work file import, verification and export pending.'):(lang==='ar'?'الاختبارات والاستيراد والنسخ الاحتياطي قيد المرحلة التالية.':'Exams, import and backup pending the next stage.');container.prepend(note);}panels[page].mount(root,lang);if(page==='more')mountMobileTools(container,lang,call('integration'),engine,()=>{changed();panels.more.refresh();});},refresh(page){return panels[page]?.refresh();}};}

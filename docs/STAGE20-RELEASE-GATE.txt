@@ -1,0 +1,6 @@
+RELEASE BLOCKED
+269/269 requirement groups lack final acceptance evidence
+native Android and Windows acceptance not verified
+real local network acceptance not verified
+legacy compatibility not verified
+exit=1

@@ -1,0 +1,97 @@
+
+> saeed-os-foundation@0.1.0 test
+> npm run build && node --test tests/*.test.mjs && python3 tools/check_baseline.py
+
+
+> saeed-os-foundation@0.1.0 build
+> tsc -p tsconfig.json
+
+TAP version 13
+# Subtest: exactly five navigation destinations
+ok 1 - exactly five navigation destinations
+  ---
+  duration_ms: 2.684254
+  type: 'test'
+  ...
+# Subtest: stable identifier validation
+ok 2 - stable identifier validation
+  ---
+  duration_ms: 0.456477
+  type: 'test'
+  ...
+# Subtest: content hash validation
+ok 3 - content hash validation
+  ---
+  duration_ms: 0.191895
+  type: 'test'
+  ...
+# Subtest: contextual import remains in open folder
+ok 4 - contextual import remains in open folder
+  ---
+  duration_ms: 0.113197
+  type: 'test'
+  ...
+# Subtest: contextual import refuses override
+ok 5 - contextual import refuses override
+  ---
+  duration_ms: 0.358642
+  type: 'test'
+  ...
+# Subtest: reader page event accepted
+ok 6 - reader page event accepted
+  ---
+  duration_ms: 0.220417
+  type: 'test'
+  ...
+# Subtest: reader cannot select another entity
+ok 7 - reader cannot select another entity
+  ---
+  duration_ms: 0.105216
+  type: 'test'
+  ...
+# Subtest: reader cannot issue delete or database commands
+ok 8 - reader cannot issue delete or database commands
+  ---
+  duration_ms: 0.14135
+  type: 'test'
+  ...
+# Subtest: lesson cannot submit exam result
+ok 9 - lesson cannot submit exam result
+  ---
+  duration_ms: 0.264632
+  type: 'test'
+  ...
+# Subtest: exam answer accepted
+ok 10 - exam answer accepted
+  ---
+  duration_ms: 0.368557
+  type: 'test'
+  ...
+# Subtest: exam cannot claim arbitrary score
+ok 11 - exam cannot claim arbitrary score
+  ---
+  duration_ms: 0.244692
+  type: 'test'
+  ...
+# Subtest: invalid protocol version rejected
+ok 12 - invalid protocol version rejected
+  ---
+  duration_ms: 0.092637
+  type: 'test'
+  ...
+# Subtest: invalid input rejected
+ok 13 - invalid input rejected
+  ---
+  duration_ms: 0.105226
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 81.897369
+Baseline: 51 sections, 269 unique requirement groups, stages 1–20 mapped; no unsupported completion claims.

@@ -1,0 +1,1 @@
+Baseline: 51 sections, 269 unique requirement groups, stages 1–20 mapped; no unsupported completion claims.

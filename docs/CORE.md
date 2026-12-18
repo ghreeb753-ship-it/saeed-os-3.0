@@ -1,0 +1,18 @@
+# SAEED Core — Stage 03
+
+Implementation: `packages/core/src/index.ts` on the Stage 02 transactional SQLite repository. All state-changing service calls use `atomicChange`: local event, version checks, causal dependencies and state update in a single transaction. A retried identical event is idempotent; stale entity edits and invalid inputs are rejected. Callers are trusted application services; never expose these methods or database access directly to imported HTML.
+
+## Implemented and locally tested
+- Study context: add selected study items at host-selected open container, reject overrides, move multi-selection atomically, reject ancestor cycles and overlapping selections, rename, hide and restore subtree with identity retained, read children, toggle points.
+- Documents: register and revise metadata with stable page IDs, link existing document in context, reject repeated identical links within one container, record page-open or completion only for a current tracked reader session, explicit reset with historic epochs retained, last valid position.
+- Progress: count unique document IDs in subtree, weight by distinct pages in current revision, add explicitly independent checklist points as one unit each, exclude untracked reference and non-independent points; null for no measurable content. Same-document links share progress. Import identity resolution across separate document IDs/hash dedup remains for Vault/import. A point-only lesson must create points as independent. No automatic recognition of overlapping learning content.
+- Initial progress conflict policy: union same epoch; explicit causally proven reset wins; otherwise distinct epoch is a conflict. This pure function does not verify causal proof or ingest remote events; that belongs to stage 17.
+- Calendar: create one session/exceptional session, postpone without losing original schedule and adjust pending reminder timestamps, cancel, upsert attendance with stable ID/version, exclude cancelled sessions from attendance counts.
+- Work: create assignment, create project and owned folder atomically, record sealed submission with optional files or evidence referencing existing version IDs. User-reported submission time is separate from recording time, not independent proof. File bytes not copied yet.
+- Today projection: current progress, upcoming non-cancelled lectures and pending/in-progress assignments queried from same store.
+
+## Remaining work / boundaries
+Stage 03 is the initial shared domain-service checkpoint, not complete product implementation. Copy/paste, ordering controls, full file management, hash identity policy, physical file validation, recurrence generation, full reminder scheduling, all project/task/habit/goal/exam services, complete submission workflow/status, reader host isolation, import SDK, remote event replay and actual sync remain in their mapped later stages. No Android/Windows host adapter built or tested. No legacy files tested. No production security or performance claim. No actual APK/EXE. The existing 51-section/269-group baseline is unchanged; product requirements retain their existing unverified status. Stage 04 depends on the file-version and blob storage contracts and will implement physical files.
+
+## Verification
+Node SQLite + TypeScript on Linux; 20 new domain tests and 34 previous tests (54 total). Each database-backed core test checks SQLite integrity and foreign keys on teardown. Fixture blob records in tests are metadata, not real file copies; reminder and file-version setup use controlled fixtures. See `STAGE03-TESTS.txt` for actual run output.

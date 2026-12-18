@@ -1,0 +1,10 @@
+import {integrationCommand,importPackage,backupTo,verifyBackup,restoreBackupTo} from './integration.mjs';
+import {personalCommand} from './personal.mjs';
+import {worksCommand,workFile} from './works.mjs';
+import {calendarCommand} from './calendar.mjs';
+import {importHtml,openReader,readerEvent} from './reader.mjs';
+import {importSelectedFile} from './study-file.mjs';
+import {openDatabase,readToday} from './today.mjs';
+import {studyCommand} from './study.mjs';
+import {readFileSync} from 'node:fs';
+try { if(![3,4].includes(process.argv.length))throw Error('database path required');const db=openDatabase(process.argv[2]);try{let result;if(process.argv.length===3)result=readToday(db);else{if(!['study','study-file','study-html','reader-open','reader-event','calendar','works','work-file','personal','integration','package-import','backup-create','backup-verify','backup-restore'].includes(process.argv[3]))throw Error('unknown operation');const input=readFileSync(0,'utf8');if(input.length>128000)throw Error('request too large');const body=JSON.parse(input);switch(process.argv[3]){case 'integration':result=integrationCommand(db,body);break;case 'package-import':result=await importPackage(db,process.argv[2],body);break;case 'backup-create':result=await backupTo(db,process.argv[2],body.path);break;case 'backup-verify':result=await verifyBackup(body.path);break;case 'backup-restore':result=await restoreBackupTo(body.path,body.destination);break;case 'personal':result=personalCommand(db,body);break;case 'works':result=await worksCommand(db,process.argv[2],body);break;case 'work-file':result=await workFile(db,process.argv[2],body);break;case 'calendar':result=calendarCommand(db,body);break;case 'study':result=studyCommand(db,body);break;case 'study-file':result=await importSelectedFile(db,process.argv[2],body);break;case 'study-html':result=await importHtml(db,process.argv[2],body);break;case 'reader-open':result=await openReader(db,process.argv[2],body);break;case 'reader-event':result=readerEvent(db,body);break;}}console.log(JSON.stringify(result));}finally{db.close();} }catch(e){console.error('Operation failed:',e.message);process.exitCode=1;}

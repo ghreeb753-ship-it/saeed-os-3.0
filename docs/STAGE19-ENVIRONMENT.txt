@@ -1,0 +1,15 @@
+node: /opt/nvm/versions/node/v22.16.0/bin/node
+npm: /opt/nvm/versions/node/v22.16.0/bin/npm
+tsc: /opt/nvm/versions/node/v22.16.0/bin/tsc
+java: /usr/bin/java
+javac: /usr/bin/javac
+python3: /opt/pyvenv/bin/python3
+dotnet: unavailable
+gradle: unavailable
+adb: unavailable
+apksigner: unavailable
+sdkmanager: unavailable
+wine: unavailable
+ANDROID_HOME=unset
+ANDROID_SDK_ROOT=unset
+Linux x86_64

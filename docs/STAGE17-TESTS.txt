@@ -1,0 +1,7 @@
+TypeScript build: passed (STAGE17-BUILD.txt).
+Baseline checker: 51 sections, 269 requirement groups, 20 stages.
+New sync tests: 16 passed, 0 failed (STAGE17-SYNC-TESTS.txt).
+Regression group excluding integration: 262 passed, 0 failed (STAGE17-REGRESSION.txt).
+Integration run interrupted after first 7 distinct tests reported ok (STAGE17-INTEGRATION-REGRESSION.txt). Remaining 9 distinct tests in filtered rerun: 9 passed, 0 failed (STAGE17-INTEGRATION-LAST.txt).
+Total: 294 distinct Node tests passed, no observed failure. Not a single uninterrupted regression run.
+Stage 16 JVM archive tests not rerun, their prior evidence retained. No actual device/browser test or Android/Windows binary build.

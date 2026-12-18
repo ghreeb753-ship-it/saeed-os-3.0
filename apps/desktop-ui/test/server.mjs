@@ -1,0 +1,18 @@
+import {integrationCommand} from '../../windows/runtime/integration.mjs';
+import {personalCommand} from '../../windows/runtime/personal.mjs';
+import {worksCommand} from '../../windows/runtime/works.mjs';
+import {calendarCommand} from '../../windows/runtime/calendar.mjs';
+import {studyCommand} from '../../windows/runtime/study.mjs';
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {openDatabase,readToday} from '../../windows/runtime/today.mjs';
+import * as core from '../../../dist/db/core/src/index.js';
+const db=openDatabase(':memory:');
+const ev=()=>{const now=new Date().toISOString();return {eventId:randomUUID(),occurredAt:now,recordedAt:now}};
+const point=randomUUID();core.addStudyItems(db,ev(),{currentContainerId:null},[{id:point,kind:'point',title:'نقطة دراسية',independentPoint:true},{id:randomUUID(),kind:'point',title:'نقطة ثانية',independentPoint:true}]);core.setPoint(db,ev(),point,1,true);
+const later=n=>new Date(Date.now()+n*3600000).toISOString();
+for(let i=0;i<4;i++)core.createLecture(db,ev(),{id:randomUUID(),title:['البرمجة 2','الأنظمة الرقمية','الرياضيات','<img src=x onerror=alert(1)>'][i],seriesId:null,startsAt:later(i+1),endsAt:later(i+2),timezone:'Asia/Aden',exceptional:true});
+core.createAssignment(db,ev(),{id:randomUUID(),title:'تكليف البرمجة',subjectId:null,assignedAt:new Date().toISOString(),dueAt:later(72)});
+core.createProject(db,ev(),{id:randomUUID(),folderId:randomUUID(),title:'مشروع الجامعة'});
+let fail=false;const server=createServer((req,res)=>{const files={'/':'index.html','/index.html':'index.html','/shell.css':'shell.css','/shell.js':'shell.js','/model.js':'model.js','/library.js':'library.js','/calendar.js':'calendar.js','/works.js':'works.js','/personal.js':'personal.js','/integration.js':'integration.js'};if(['/api/study','/api/calendar','/api/works','/api/personal','/api/integration'].includes(req.url)&&req.method==='POST'){let body='';req.on('data',c=>{body+=c;if(body.length>128000)req.destroy();});req.on('end',async()=>{try{const data=req.url==='/api/integration'?integrationCommand(db,JSON.parse(body)):req.url==='/api/personal'?personalCommand(db,JSON.parse(body)):req.url==='/api/works'?await worksCommand(db,':memory:',JSON.parse(body)):(req.url==='/api/calendar'?calendarCommand:studyCommand)(db,JSON.parse(body));res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(data));}catch{res.writeHead(400);res.end('{}');}});return;}if(req.url==='/api/today'){res.writeHead(fail?500:200,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(fail?'{}':JSON.stringify(readToday(db)));return;}if(req.url==='/test/add'){core.createAssignment(db,ev(),{id:randomUUID(),title:'تكليف جديد من قاعدة البيانات',subjectId:null,assignedAt:null,dueAt:later(24)});res.end('ok');return;}if(req.url==='/test/fail'){fail=!fail;res.end('ok');return;}const f=files[req.url];if(!f){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.css')?'text/css':'text/javascript'});res.end(readFileSync(new URL(`../src/${f}`,import.meta.url)));});server.listen(0,'127.0.0.1',()=>console.log(server.address().port));

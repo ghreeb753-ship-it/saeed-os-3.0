@@ -1,0 +1,1 @@
+Parsed 5 Java files; syntax errors=0. Android type checking/build not performed.

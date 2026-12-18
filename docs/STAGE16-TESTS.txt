@@ -1,0 +1,8 @@
+TypeScript build succeeded. Baseline: 51 sections, 269 unique requirement groups, stages 1–20 mapped.
+210 core/desktop non-integration tests: pass 210, fail 0.
+52 mobile tests: pass 52, fail 0 (12 new).
+Desktop integration: first 8 distinct tests reported ok before tool interruption; remaining 8 distinct tests all passed in filtered run, fail 0.
+Total 278 distinct Node tests passed; no observed failure. Interrupted run is not a complete run.
+JVM ZIP archive: 8 cases passed; temporary files cleaned.
+Android Java syntax: 5 files parsed; syntax errors=0. No Android type check/build or device run.
+See per-group logs.

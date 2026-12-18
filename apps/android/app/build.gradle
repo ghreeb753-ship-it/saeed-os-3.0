@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'org.saeedos.host'
+    compileSdk 35
+    defaultConfig {
+        // A separate development identity until the actual legacy applicationId is verified.
+        applicationId providers.gradleProperty('saeedApplicationId').getOrElse('org.saeedos.stage13')
+        minSdk 30
+        targetSdk 34
+        versionCode providers.gradleProperty('saeedVersionCode').getOrElse('42').toInteger()
+        versionName '3.0-stage13'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDir "$buildDir/generated/saeedAssets" } }
+    buildTypes { release { minifyEnabled false } }
+}
+tasks.register('prepareSaeedAssets', Exec) {
+    workingDir rootProject.projectDir.parentFile.parentFile
+    commandLine providers.gradleProperty('saeedPython').getOrElse('python3'), 'apps/android/prepare_assets.py', file("$buildDir/generated/saeedAssets").absolutePath
+}
+tasks.named('preBuild').configure { dependsOn 'prepareSaeedAssets' }

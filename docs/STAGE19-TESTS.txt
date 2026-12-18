@@ -1,0 +1,8 @@
+Stage 19 evidence (distinct test names, not aggregate overlapping counts):
+STAGE19-REGRESSION.txt: 192 passing reported before timeout.
+STAGE19-FOCUSED.txt: 66 passed, 54 distinct new within this run set (12 migration cases overlap).
+STAGE19-PROTOCOLS.txt: 28 passed.
+STAGE19-SYNC.txt: 18 passed (2 new).
+STAGE19-INTEGRATION-A.txt: 7 passing reported before timeout.
+STAGE19-INTEGRATION-B.txt: 9 passed (remaining integration cases).
+Distinct names: 308. No observed not-ok cases. Two interrupted runs; not one uninterrupted regression run. Historical Java ZIP cases not repeated. TypeScript and baseline checker pass. Native build, UI, network and legacy acceptance not run. Performance probe Linux in-memory only. Release gate deliberately rejects release.

@@ -1,0 +1,96 @@
+TAP version 13
+# (node:22182) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: mobile domains: generated SQL allowlist supports all exercised branches via native surrogate
+ok 1 - mobile domains: generated SQL allowlist supports all exercised branches via native surrogate
+  ---
+  duration_ms: 93.653829
+  type: 'test'
+  ...
+# Subtest: mobile calendar: recurring lectures linked to subject and exact desktop projection
+ok 2 - mobile calendar: recurring lectures linked to subject and exact desktop projection
+  ---
+  duration_ms: 13.923972
+  type: 'test'
+  ...
+# Subtest: mobile calendar: postpone one lecture, preserve original and move reminder
+ok 3 - mobile calendar: postpone one lecture, preserve original and move reminder
+  ---
+  duration_ms: 11.992008
+  type: 'test'
+  ...
+# Subtest: mobile calendar: attendance update, cancelled lecture excluded and no duplicate
+ok 4 - mobile calendar: attendance update, cancelled lecture excluded and no duplicate
+  ---
+  duration_ms: 15.127315
+  type: 'test'
+  ...
+# Subtest: mobile calendar: exceptional and personal events, stale update atomic rollback
+ok 5 - mobile calendar: exceptional and personal events, stale update atomic rollback
+  ---
+  duration_ms: 7.403386
+  type: 'test'
+  ...
+# Subtest: mobile works: assignments, independent project folder and tasks
+ok 6 - mobile works: assignments, independent project folder and tasks
+  ---
+  duration_ms: 6.890113
+  type: 'test'
+  ...
+# Subtest: mobile works: nested folder and note, foreign project rejection
+ok 7 - mobile works: nested folder and note, foreign project rejection
+  ---
+  duration_ms: 6.113664
+  type: 'test'
+  ...
+# Subtest: mobile works: seal no-file submissions, retain recorded time and reject unverified files
+ok 8 - mobile works: seal no-file submissions, retain recorded time and reject unverified files
+  ---
+  duration_ms: 6.58985
+  type: 'test'
+  ...
+# Subtest: mobile works: archive hides tasks from calendar, restoration returns them
+ok 9 - mobile works: archive hides tasks from calendar, restoration returns them
+  ---
+  duration_ms: 8.835328
+  type: 'test'
+  ...
+# Subtest: mobile personal: fractional habits and idempotent activity, freeze and unfreeze
+ok 10 - mobile personal: fractional habits and idempotent activity, freeze and unfreeze
+  ---
+  duration_ms: 9.202553
+  type: 'test'
+  ...
+# Subtest: mobile personal: goals, notes, archive and matching desktop data
+ok 11 - mobile personal: goals, notes, archive and matching desktop data
+  ---
+  duration_ms: 6.696277
+  type: 'test'
+  ...
+# Subtest: mobile domains: durable data across reopen and shared Today view
+ok 12 - mobile domains: durable data across reopen and shared Today view
+  ---
+  duration_ms: 13.017027
+  type: 'test'
+  ...
+# Subtest: mobile domains: deny unknown actions, exams, file operations, non-finite numbers, arbitrary SQL
+ok 13 - mobile domains: deny unknown actions, exams, file operations, non-finite numbers, arbitrary SQL
+  ---
+  duration_ms: 4.139016
+  type: 'test'
+  ...
+# Subtest: mobile domains: generated UI and bridge source checks, not native runtime
+ok 14 - mobile domains: generated UI and bridge source checks, not native runtime
+  ---
+  duration_ms: 248.930918
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5663.237403

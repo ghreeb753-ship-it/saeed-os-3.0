@@ -1,0 +1,13 @@
+{
+  "name": "saeed-os-foundation",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.database.json",
+    "test": "npm run build && node --test tests/*.test.mjs && python3 tools/check_baseline.py"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3"
+  }
+}

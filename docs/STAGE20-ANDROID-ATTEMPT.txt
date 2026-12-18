@@ -1,0 +1,2 @@
+Android SDK/Gradle/JDK/Node prerequisites missing. No build performed.
+exit=1

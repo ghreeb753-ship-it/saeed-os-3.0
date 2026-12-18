@@ -1,0 +1,225 @@
+
+> saeed-os-foundation@0.2.0 test
+> npm run build && node --test tests/*.test.mjs && python3 tools/check_baseline.py
+
+
+> saeed-os-foundation@0.2.0 build
+> tsc -p tsconfig.json && tsc -p tsconfig.database.json
+
+TAP version 13
+# Subtest: exactly five navigation destinations
+ok 1 - exactly five navigation destinations
+  ---
+  duration_ms: 3.360568
+  type: 'test'
+  ...
+# Subtest: stable identifier validation
+ok 2 - stable identifier validation
+  ---
+  duration_ms: 0.299154
+  type: 'test'
+  ...
+# Subtest: content hash validation
+ok 3 - content hash validation
+  ---
+  duration_ms: 0.196631
+  type: 'test'
+  ...
+# Subtest: contextual import remains in open folder
+ok 4 - contextual import remains in open folder
+  ---
+  duration_ms: 0.111786
+  type: 'test'
+  ...
+# Subtest: contextual import refuses override
+ok 5 - contextual import refuses override
+  ---
+  duration_ms: 0.214709
+  type: 'test'
+  ...
+# Subtest: reader page event accepted
+ok 6 - reader page event accepted
+  ---
+  duration_ms: 0.307977
+  type: 'test'
+  ...
+# Subtest: reader cannot select another entity
+ok 7 - reader cannot select another entity
+  ---
+  duration_ms: 0.198093
+  type: 'test'
+  ...
+# Subtest: reader cannot issue delete or database commands
+ok 8 - reader cannot issue delete or database commands
+  ---
+  duration_ms: 1.381168
+  type: 'test'
+  ...
+# Subtest: lesson cannot submit exam result
+ok 9 - lesson cannot submit exam result
+  ---
+  duration_ms: 0.311061
+  type: 'test'
+  ...
+# Subtest: exam answer accepted
+ok 10 - exam answer accepted
+  ---
+  duration_ms: 0.464539
+  type: 'test'
+  ...
+# Subtest: exam cannot claim arbitrary score
+ok 11 - exam cannot claim arbitrary score
+  ---
+  duration_ms: 0.249239
+  type: 'test'
+  ...
+# Subtest: invalid protocol version rejected
+ok 12 - invalid protocol version rejected
+  ---
+  duration_ms: 0.183032
+  type: 'test'
+  ...
+# Subtest: invalid input rejected
+ok 13 - invalid input rejected
+  ---
+  duration_ms: 1.048094
+  type: 'test'
+  ...
+# (node:910) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 01 fresh schema v2; foreign keys enabled and integrity verified
+ok 14 - 01 fresh schema v2; foreign keys enabled and integrity verified
+  ---
+  duration_ms: 11.662363
+  type: 'test'
+  ...
+# Subtest: 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+ok 15 - 02 v1 -> v2 keeps entities and event sequence; repeat migration is harmless
+  ---
+  duration_ms: 7.346133
+  type: 'test'
+  ...
+# Subtest: 03 failed migration rolls back schema and version
+ok 16 - 03 failed migration rolls back schema and version
+  ---
+  duration_ms: 3.631665
+  type: 'test'
+  ...
+# Subtest: 04 unsupported newer schema rejected
+ok 17 - 04 unsupported newer schema rejected
+  ---
+  duration_ms: 6.928373
+  type: 'test'
+  ...
+# Subtest: 05 identity remains stable across reopening disk DB
+ok 18 - 05 identity remains stable across reopening disk DB
+  ---
+  duration_ms: 39.244528
+  type: 'test'
+  ...
+# Subtest: 06 failed foreign key does not consume event or sequence
+ok 19 - 06 failed foreign key does not consume event or sequence
+  ---
+  duration_ms: 5.832409
+  type: 'test'
+  ...
+# Subtest: 07 retry same event is idempotent; payload collision rejected
+ok 20 - 07 retry same event is idempotent; payload collision rejected
+  ---
+  duration_ms: 6.486938
+  type: 'test'
+  ...
+# Subtest: 08 state, dependencies and sequence roll back when callback fails
+ok 21 - 08 state, dependencies and sequence roll back when callback fails
+  ---
+  duration_ms: 6.191405
+  type: 'test'
+  ...
+# Subtest: 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+ok 22 - 09 moves preserve identity, prevent ancestry cycle, and stale edit fails
+  ---
+  duration_ms: 10.570343
+  type: 'test'
+  ...
+# Subtest: 10 tombstone retains child relations; explicit restoration keeps same IDs
+ok 23 - 10 tombstone retains child relations; explicit restoration keeps same IDs
+  ---
+  duration_ms: 7.252655
+  type: 'test'
+  ...
+# Subtest: 11 immutable event log and causal dependencies
+ok 24 - 11 immutable event log and causal dependencies
+  ---
+  duration_ms: 4.010076
+  type: 'test'
+  ...
+# Subtest: 12 invalid UUID, time, kind, and nonfinite JSON rejected
+ok 25 - 12 invalid UUID, time, kind, and nonfinite JSON rejected
+  ---
+  duration_ms: 4.652164
+  type: 'test'
+  ...
+# Subtest: 13 one document linked twice, distinct pages per epoch; invalid page rejected
+ok 26 - 13 one document linked twice, distinct pages per epoch; invalid page rejected
+  ---
+  duration_ms: 10.537575
+  type: 'test'
+  ...
+# Subtest: 14 reset head retains old epoch; reading position constrained to document
+ok 27 - 14 reset head retains old epoch; reading position constrained to document
+  ---
+  duration_ms: 8.734101
+  type: 'test'
+  ...
+# Subtest: 15 blob availability distinct from references and hard deletion is constrained
+ok 28 - 15 blob availability distinct from references and hard deletion is constrained
+  ---
+  duration_ms: 7.86971
+  type: 'test'
+  ...
+# Subtest: 16 calendar exception uniqueness and typed relationships
+ok 29 - 16 calendar exception uniqueness and typed relationships
+  ---
+  duration_ms: 7.535098
+  type: 'test'
+  ...
+# Subtest: 17 sealed submitted file remains original when working version changes
+ok 30 - 17 sealed submitted file remains original when working version changes
+  ---
+  duration_ms: 5.365876
+  type: 'test'
+  ...
+# Subtest: 18 project folder must have correct type and unique ownership
+ok 31 - 18 project folder must have correct type and unique ownership
+  ---
+  duration_ms: 5.284025
+  type: 'test'
+  ...
+# Subtest: 19 habit contribution source dedup and values constrained
+ok 32 - 19 habit contribution source dedup and values constrained
+  ---
+  duration_ms: 8.875581
+  type: 'test'
+  ...
+# Subtest: 20 exam attempt cannot answer question from another revision; invalid score rejected
+ok 33 - 20 exam attempt cannot answer question from another revision; invalid score rejected
+  ---
+  duration_ms: 10.431778
+  type: 'test'
+  ...
+# Subtest: 21 source legacy ID mapped uniquely to stable entity
+ok 34 - 21 source legacy ID mapped uniquely to stable entity
+  ---
+  duration_ms: 4.899565
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 34
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 436.82941
+Baseline: 51 sections, 269 unique requirement groups, stages 1–20 mapped; no unsupported completion claims.

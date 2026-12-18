@@ -1,0 +1,64 @@
+TAP version 13
+# (node:32086) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: integration mixed domain imports persist stable identifiers and real records
+ok 1 - integration mixed domain imports persist stable identifiers and real records
+  ---
+  duration_ms: 4228.13427
+  type: 'test'
+  ...
+# Subtest: integration rejected unsupported item rolls back entities and events
+ok 2 - integration rejected unsupported item rolls back entities and events
+  ---
+  duration_ms: 2828.297235
+  type: 'test'
+  ...
+# Subtest: integration context targets current container and preserves nested structure
+ok 3 - integration context targets current container and preserves nested structure
+  ---
+  duration_ms: 4182.16953
+  type: 'test'
+  ...
+# Subtest: integration context refuses foreign target and nonstudy kind
+ok 4 - integration context refuses foreign target and nonstudy kind
+  ---
+  duration_ms: 6375.907446
+  type: 'test'
+  ...
+# Subtest: integration package ID conflict and stable title update confirmation
+ok 5 - integration package ID conflict and stable title update confirmation
+  ---
+  duration_ms: 7978.608894
+  type: 'test'
+  ...
+# Subtest: integration verified HTML asset opens through existing reader
+ok 6 - integration verified HTML asset opens through existing reader
+  ---
+  duration_ms: 2094.50652
+  type: 'test'
+  ...
+# Traceback (most recent call last):
+#   File "/mnt/data/SAEED_OS_3.0_Stage18/packages/protocols/adapters/stage_archive.py", line 6, in <module>
+#     m = verify(p)
+#   File "/mnt/data/SAEED_OS_3.0_Stage18/packages/protocols/adapters/check_archive.py", line 70, in verify
+#     if e.file_size!=size: raise ValueError('asset size mismatch')
+#                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+# ValueError: asset size mismatch
+# Subtest: integration corrupted ZIP asset rejected before database mutation
+ok 7 - integration corrupted ZIP asset rejected before database mutation
+  ---
+  duration_ms: 2044.989608
+  type: 'test'
+  ...
+# Subtest: integration native exam works with existing attempt service
+ok 8 - integration native exam works with existing attempt service
+  ---
+  duration_ms: 2048.313049
+  type: 'test'
+  ...
+# Subtest: integration global search literal wildcard and hidden ancestors
+ok 9 - integration global search literal wildcard and hidden ancestors
+  ---
+  duration_ms: 1919.186919
+  type: 'test'
+  ...

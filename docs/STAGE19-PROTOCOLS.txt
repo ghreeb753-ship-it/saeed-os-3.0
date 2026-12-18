@@ -1,0 +1,186 @@
+TAP version 13
+# archive rejected: unsafe asset path
+# archive rejected: asset hash mismatch
+# archive rejected: archive declaration mismatch
+# archive rejected: duplicate or truncated archive name
+# archive rejected: unsupported archive member
+# archive rejected: compression ratio limit
+# archive rejected: duplicate JSON key
+# archive rejected: manifest and embedded metadata mismatch
+# Subtest: lesson metadata stable pages
+ok 1 - lesson metadata stable pages
+  ---
+  duration_ms: 3.487778
+  type: 'test'
+  ...
+# Subtest: lesson rejects duplicates and unsupported version
+ok 2 - lesson rejects duplicates and unsupported version
+  ---
+  duration_ms: 1.877963
+  type: 'test'
+  ...
+# Subtest: reader limited to registered pages
+ok 3 - reader limited to registered pages
+  ---
+  duration_ms: 2.314599
+  type: 'test'
+  ...
+# Subtest: reader rejects cross scope and spoofed identity
+ok 4 - reader rejects cross scope and spoofed identity
+  ---
+  duration_ms: 0.319092
+  type: 'test'
+  ...
+# Subtest: exam key validation
+ok 5 - exam key validation
+  ---
+  duration_ms: 0.993312
+  type: 'test'
+  ...
+# Subtest: exam manual grading stays pending
+ok 6 - exam manual grading stays pending
+  ---
+  duration_ms: 0.984759
+  type: 'test'
+  ...
+# Subtest: exam rejects invalid answer and forged question
+ok 7 - exam rejects invalid answer and forged question
+  ---
+  duration_ms: 1.506493
+  type: 'test'
+  ...
+# Subtest: exact multiple grade uses set
+ok 8 - exact multiple grade uses set
+  ---
+  duration_ms: 1.002185
+  type: 'test'
+  ...
+# Subtest: SDK produces narrow messages and standalone false
+ok 9 - SDK produces narrow messages and standalone false
+  ---
+  duration_ms: 2.736094
+  type: 'test'
+  ...
+# Subtest: mixed package actual ZIP and hashes
+ok 10 - mixed package actual ZIP and hashes
+  ---
+  duration_ms: 1791.643717
+  type: 'test'
+  ...
+# Subtest: manifest rejects duplicate entities, cycle and unknown type
+ok 11 - manifest rejects duplicate entities, cycle and unknown type
+  ---
+  duration_ms: 1.936569
+  type: 'test'
+  ...
+# Subtest: manifest asset coverage and hash format
+ok 12 - manifest asset coverage and hash format
+  ---
+  duration_ms: 0.683372
+  type: 'test'
+  ...
+# Subtest: paths reject traversal and reserved names
+ok 13 - paths reject traversal and reserved names
+  ---
+  duration_ms: 0.848447
+  type: 'test'
+  ...
+# Subtest: study context cannot import mixed content
+ok 14 - study context cannot import mixed content
+  ---
+  duration_ms: 2.514907
+  type: 'test'
+  ...
+# Subtest: study context binds roots and rejects external target
+ok 15 - study context binds roots and rejects external target
+  ---
+  duration_ms: 1.204795
+  type: 'test'
+  ...
+# Subtest: general import conflicts need confirmation
+ok 16 - general import conflicts need confirmation
+  ---
+  duration_ms: 0.727207
+  type: 'test'
+  ...
+# Subtest: update needs version and confirmation
+ok 17 - update needs version and confirmation
+  ---
+  duration_ms: 0.882798
+  type: 'test'
+  ...
+# Subtest: sync inventory uniqueness
+ok 18 - sync inventory uniqueness
+  ---
+  duration_ms: 0.401024
+  type: 'test'
+  ...
+# Subtest: sync range limit and unknown operation envelope
+ok 19 - sync range limit and unknown operation envelope
+  ---
+  duration_ms: 0.19566
+  type: 'test'
+  ...
+# Subtest: sync event identity and dependency checks
+ok 20 - sync event identity and dependency checks
+  ---
+  duration_ms: 1.030717
+  type: 'test'
+  ...
+# Subtest: reject archive traversal
+ok 21 - reject archive traversal
+  ---
+  duration_ms: 2497.094569
+  type: 'test'
+  ...
+# Subtest: reject archive hash
+ok 22 - reject archive hash
+  ---
+  duration_ms: 1926.783657
+  type: 'test'
+  ...
+# Subtest: reject archive undeclared
+ok 23 - reject archive undeclared
+  ---
+  duration_ms: 1929.49593
+  type: 'test'
+  ...
+# Subtest: reject archive duplicate
+ok 24 - reject archive duplicate
+  ---
+  duration_ms: 1734.26341
+  type: 'test'
+  ...
+# Subtest: reject archive symlink
+ok 25 - reject archive symlink
+  ---
+  duration_ms: 1726.385897
+  type: 'test'
+  ...
+# Subtest: reject archive ratio
+ok 26 - reject archive ratio
+  ---
+  duration_ms: 2066.208428
+  type: 'test'
+  ...
+# Subtest: reject archive duplicate-json
+ok 27 - reject archive duplicate-json
+  ---
+  duration_ms: 1846.328839
+  type: 'test'
+  ...
+# Subtest: archive rejects embedded metadata mismatch even with valid file hash
+ok 28 - archive rejects embedded metadata mismatch even with valid file hash
+  ---
+  duration_ms: 1760.937797
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17424.739088
