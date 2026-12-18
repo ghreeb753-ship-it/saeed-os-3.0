@@ -25,7 +25,7 @@ public partial class MainWindow {
   readerSession=data.GetProperty("session").Clone();tracked=data.GetProperty("tracked").GetBoolean();
   var last=data.GetProperty("lastPage");var title=data.GetProperty("title").GetString();
   readerUrl="https://lesson-"+Guid.NewGuid().ToString("N")+".saeed-reader.invalid/content.html";var url=readerUrl;
-  var r=new WebView2();Reader=r;r.AcceleratorKeyPressed+=LayoutAccelerator;ReaderContent.Children.Add(r);ReaderTitle.Text=title;ReaderStatus.Text=tracked?"التقدم مرتبط بهذا الدرس":"ملف عادي — لا يوجد تتبع تلقائي";SetReaderMode(readerLayout.Mode);
+  var r=new WebView2();Reader=r;r.PreviewKeyDown+=ReaderKeys;ReaderContent.Children.Add(r);ReaderTitle.Text=title;ReaderStatus.Text=tracked?"التقدم مرتبط بهذا الدرس":"ملف عادي — لا يوجد تتبع تلقائي";SetReaderMode(readerLayout.Mode);
   try{
    var env=await CoreWebView2Environment.CreateAsync(BundledWebView2,Path.Combine(this.data,"reader-webview"));
    await r.EnsureCoreWebView2Async(env);if(gen!=readerGeneration||Reader!=r)return;
@@ -86,7 +86,7 @@ public partial class MainWindow {
    ShellRow.MinHeight=112;ReaderRow.MinHeight=112;
    Grid.SetRow(ReaderPanel,2);Grid.SetRow(ReaderDivider,1);ReaderDivider.ResizeDirection=GridResizeDirection.Rows;ReaderDivider.Width=double.NaN;ReaderDivider.Height=8;ReaderDivider.Cursor=Cursors.SizeNS;
   }
-  ReaderToolbar.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;
+  ReaderToolbar.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;ReaderExitFull.Visibility=mode=="full"?Visibility.Visible:Visibility.Collapsed;
   ReaderStatus.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;
  }
  void SetReaderMode(string mode){
@@ -112,7 +112,7 @@ public partial class MainWindow {
   readerGeneration++;readerReady=false;readerUrl=null;
   if(fullscreen&&fullscreenReader)SetWindowFullscreen(false);
   var r=Reader;Reader=null;
-  if(r!=null){r.AcceleratorKeyPressed-=LayoutAccelerator;ReaderContent.Children.Remove(r);r.Dispose();}
+  if(r!=null){r.PreviewKeyDown-=ReaderKeys;ReaderContent.Children.Remove(r);r.Dispose();}
   readerMode="workspace";ArrangeWorkspace("workspace");NotifyLayout();
   if(notify)try{Shell.CoreWebView2.PostWebMessageAsJson("{\"kind\":\"reader.closed\"}");}catch{}
  }
@@ -121,20 +121,15 @@ public partial class MainWindow {
   if(key==Key.Escape&&fullscreen){if(fullscreenReader&&Reader!=null)SetReaderMode(beforeReaderFull);else{SetWindowFullscreen(false);NotifyLayout();}return true;}
   return false;
  }
- void ReaderKeys(object sender,KeyEventArgs e){if(e.IsRepeat&&e.Key==Key.F11){e.Handled=true;return;}if(HandleLayoutKey(e.Key))e.Handled=true;}
- // WebView2 hosts a native child window; handle accelerator keys as well as WPF-routed keys.
- void LayoutAccelerator(object? sender,CoreWebView2AcceleratorKeyPressedEventArgs e){
-  if(e.KeyEventKind is not (CoreWebView2KeyEventKind.KeyDown or CoreWebView2KeyEventKind.SystemKeyDown))return;
-  var key=e.VirtualKey==0x7A?Key.F11:e.VirtualKey==0x1B?Key.Escape:Key.None;
-  if(key==Key.None||(key==Key.Escape&&!fullscreen))return;
-  e.Handled=true;if(e.PhysicalKeyStatus.WasKeyDown)return;
-  Dispatcher.BeginInvoke(new Action(()=>HandleLayoutKey(key)));
- }
+ void ReaderKeys(object sender,KeyEventArgs e){var key=e.Key;if(key!=Key.F11&&(key!=Key.Escape||!fullscreen))return;e.Handled=true;if(e.IsRepeat)return;Dispatcher.BeginInvoke(new Action(()=>HandleLayoutKey(key)));}
+ // The pinned WPF WebView2 control forwards accelerator input as WPF PreviewKeyDown.
+ // The window and each control handle it; handled routed events are not dispatched twice.
  void CloseReaderClick(object s,RoutedEventArgs e){if(pendingEvents>0){ReaderStatus.Text="جارٍ حفظ التقدم؛ حاول الإغلاق مجددًا";return;}CloseReader();}
  void PreviewClick(object s,RoutedEventArgs e)=>SetReaderMode("side");
  void StackedClick(object s,RoutedEventArgs e)=>SetReaderMode("stacked");
  void ReadingClick(object s,RoutedEventArgs e)=>SetReaderMode("reading");
  void HideReaderClick(object s,RoutedEventArgs e)=>SetReaderMode("workspace");
  void FullClick(object s,RoutedEventArgs e)=>SetReaderMode("full");
+ void ExitFullClick(object s,RoutedEventArgs e){if(fullscreen&&fullscreenReader)ToggleReaderFullscreen();}
  void ZoomIn(object s,RoutedEventArgs e){if(Reader!=null)Reader.ZoomFactor=Math.Min(3,Reader.ZoomFactor+.1);}void ZoomOut(object s,RoutedEventArgs e){if(Reader!=null)Reader.ZoomFactor=Math.Max(.5,Reader.ZoomFactor-.1);}void ZoomReset(object s,RoutedEventArgs e){if(Reader!=null)Reader.ZoomFactor=1;}
 }

@@ -241,7 +241,7 @@
     "local_focused_tests_passed": 24,
     "new_regression_cases_passed": 6,
     "local_runtime": "Node 24 with existing TypeScript transpiled using stripTypeScriptTypes; real SQLite and TLS loopback",
-    "full_ci_for_this_change": "pending",
+    "full_ci_for_this_change": "passed",
     "hotspot_wifi_verified": false,
     "native_platform_tests_verified": false
   },
@@ -258,7 +258,7 @@
     "focused_local_sync_tests_passed": 32,
     "new_tests_passed": 8,
     "runtime": "Node 24, transpiled existing TypeScript, SQLite and TLS loopback",
-    "full_ci_for_this_change": "pending",
+    "full_ci_for_this_change": "passed (50327576860)",
     "native_device_acceptance": false,
     "physical_wifi_hotspot_tested": false,
     "actual_notification_delivery": false
@@ -268,9 +268,30 @@
     "scope": "side/stacked/reading/fullscreen and hide/restore native reader, independent splitter proportions, shell focus and keyboard/pointer sidebar resizing, device-local layout preferences",
     "focused_local_node_cases_passed": 65,
     "new_node_cases_passed": 5,
-    "native_layout_console_tests": "added; CI execution pending",
+    "native_layout_console_tests": "10/10 passed in Windows CI run 50329740155",
     "windows_native_ui_acceptance": false,
     "physical_device_tests": false,
-    "html_exam_fullscreen_acceptance": false
+    "html_exam_fullscreen_acceptance": false,
+    "first_windows_compile": "failed on unavailable WebView2 accelerator event; corrected to WPF PreviewKeyDown and native exit, rerun pending",
+    "combined_focused_local_node_cases_passed": 72
+  },
+  "post_stage20_personal_sync": {
+    "status": "reference_replay_improved_acceptance_open",
+    "supported_new_operations": [
+      "habit.create",
+      "habit.log",
+      "habit.freeze",
+      "goal.create",
+      "goal.log",
+      "note.create",
+      "note.edit",
+      "item.archive"
+    ],
+    "focused_local_sync_tests_passed": 39,
+    "new_cases_passed": 7,
+    "full_ci_for_this_change": "pending",
+    "native_android_transport_verified": false,
+    "physical_wifi_hotspot_tested": false,
+    "scoped_work_notes_supported": false
   }
 }

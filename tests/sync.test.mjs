@@ -9,6 +9,7 @@ import {once} from 'node:events';
 import {openDatabase} from '../apps/windows/runtime/today.mjs';
 import {studyCommand} from '../apps/windows/runtime/study.mjs';
 import {calendarCommand,readCalendar} from '../apps/windows/runtime/calendar.mjs';
+import {personalCommand,readPersonal} from '../apps/windows/runtime/personal.mjs';
 import {NodeBlobStorage} from '../apps/windows/runtime/blob-storage.mjs';
 import * as c from '../dist/db/core/src/index.js';
 import {atomicChange} from '../dist/db/database/src/index.js';
@@ -154,4 +155,48 @@ test('sync calendar: personal event with mismatched local dates rejected',t=>{
  const f=fixture(t);calendarCommand(f.a,{action:'event.create',title:'مراجعة',date:'2026-12-09',start:'10:00',end:'11:00',timezone:'Asia/Aden'});
  const packet=exportEvents(f.a,[]);packet.body.events[0].payload.endsAt='2026-12-10T09:00:00.000Z';assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');
  assert.equal(f.b.prepare("SELECT COUNT(*) n FROM entities WHERE kind='event'").get().n,0);
+});
+
+test('sync personal: habit logs from paired devices merge distinct sources and preserve identities',t=>{
+ const f=fixture(t),h=personalCommand(f.a,{action:'habit.create',title:'مذاكرة',metric:'duration',frequency:'daily',timezone:'Asia/Aden',target:30}).id;
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');
+ const at=new Date().toISOString();const a=personalCommand(f.a,{action:'habit.log',id:h,sourceKey:'morning',at,value:20}),b=personalCommand(f.b,{action:'habit.log',id:h,sourceKey:'evening',at,value:15});
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.equal(deliver(f.b,f.a).results[0].state,'applied');
+ for(const d of [f.a,f.b]){assert.equal(readPersonal(d).habits[0].stats.history[0].value,35);assert.deepEqual(d.prepare('SELECT id FROM habit_logs ORDER BY id').all().map(x=>x.id),[a.id,b.id].sort());}
+ personalCommand(f.a,{action:'habit.freeze',id:h,version:1,at,frozen:true});assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.equal(readPersonal(f.b).habits[0].stats.history[0].state,'frozen');
+ personalCommand(f.b,{action:'habit.freeze',id:h,version:2,at,frozen:false});assert.equal(deliver(f.b,f.a).results[0].state,'applied');assert.equal(readPersonal(f.a).habits[0].stats.history[0].state,'done');
+});
+test('sync personal: standalone note create/edit/archive/unarchive roundtrip',t=>{
+ const f=fixture(t),id=personalCommand(f.a,{action:'note.create',title:'ملاحظات',body:'أول درس'}).id;
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');
+ personalCommand(f.b,{action:'note.edit',id,version:1,title:'ملاحظات جديدة',body:'مراجعة الفصل'});assert.equal(deliver(f.b,f.a).results[0].state,'applied');assert.equal(JSON.parse(readPersonal(f.a).notes[0].data_json).body,'مراجعة الفصل');
+ personalCommand(f.a,{action:'item.archive',id,kind:'note',version:2,archived:true});assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.ok(readPersonal(f.b).notes[0].archived_at);
+ personalCommand(f.b,{action:'item.archive',id,kind:'note',version:3,archived:false});assert.equal(deliver(f.b,f.a).results[0].state,'applied');assert.equal(readPersonal(f.a).notes[0].archived_at,null);
+});
+test('sync personal: concurrent note changes remain durable without overwriting the receiver',t=>{
+ const f=fixture(t),id=personalCommand(f.a,{action:'note.create',title:'ملاحظات'}).id;deliver(f.a,f.b);
+ personalCommand(f.a,{action:'note.edit',id,version:1,title:'A',body:'one'});personalCommand(f.b,{action:'note.edit',id,version:1,title:'B',body:'two'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readPersonal(f.b).notes[0].title,'B');assert.equal(pendingEvents(f.b).length,1);
+ assert.equal(deliver(f.b,f.a).results[0].state,'conflict');assert.equal(readPersonal(f.a).notes[0].title,'A');
+});
+test('sync personal: goal contributions remain append-only and totals roundtrip over TLS',async t=>{
+ const f=fixture(t),id=personalCommand(f.a,{action:'goal.create',title:'التقدم',unit:'صفحة',target:100}).id;
+ const {call}=await network(t,f);assert.equal((await exchange(f.b,localId(f.a),call)).received,1);
+ personalCommand(f.b,{action:'goal.log',id,value:12.5,sourceKey:'one'});assert.equal((await exchange(f.b,localId(f.a),call)).sent,1);
+ personalCommand(f.a,{action:'goal.log',id,value:7.5,sourceKey:'two'});assert.equal((await exchange(f.b,localId(f.a),call)).received,1);
+ for(const d of [f.a,f.b]){assert.equal(readPersonal(d).goals[0].value,20);assert.equal(d.prepare('SELECT COUNT(*) n FROM goal_contributions').get().n,2);assert.throws(()=>d.exec('DELETE FROM goal_contributions'),/immutable/);}
+});
+test('sync personal: conflicting goal entries are retained instead of inflating totals',t=>{
+ const f=fixture(t),id=personalCommand(f.a,{action:'goal.create',title:'هدف',unit:'صفحة',target:100}).id;deliver(f.a,f.b);
+ personalCommand(f.a,{action:'goal.log',id,value:10,sourceKey:'same'});personalCommand(f.b,{action:'goal.log',id,value:20,sourceKey:'same'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readPersonal(f.b).goals[0].value,20);assert.equal(pendingEvents(f.b).length,1);
+});
+test('sync personal: forged habit period rejected without inserting activity',t=>{
+ const f=fixture(t),id=personalCommand(f.a,{action:'habit.create',title:'مذاكرة',metric:'count',frequency:'daily',timezone:'Asia/Aden',target:2}).id;deliver(f.a,f.b);
+ personalCommand(f.a,{action:'habit.log',id,sourceKey:'source',value:1});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.key='1900-01-01';
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(f.b.prepare('SELECT COUNT(*) n FROM habit_logs').get().n,0);
+});
+test('sync personal: preserve unsupported scoped work note instead of misclassifying it as standalone',t=>{
+ const f=fixture(t);atomicChange(f.a,{...ev(),entityId:randomUUID(),operation:'note.create',payload:{ownerId:randomUUID(),parentId:randomUUID(),title:'work note',body:'data'}},()=>{});
+ assert.equal(deliver(f.a,f.b).results[0].state,'unsupported');assert.equal(readPersonal(f.b).notes.length,0);assert.equal(pendingEvents(f.b).length,1);
 });

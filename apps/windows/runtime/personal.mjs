@@ -48,3 +48,6 @@ case 'exam.answer':{const b=attempt(d,r.id);version(b.x,r);if(b.a.state!=='in-pr
 case 'exam.finish':case 'exam.abandon':{const b=attempt(d,r.id);version(b.x,r);if(b.a.state!=='in-progress')throw Error('attempt closed');const completed=r.action==='exam.finish',res=completed?result(d,b):null;return change(d,b.a.id,r.action,{},e=>{d.prepare('UPDATE exam_attempts SET state=?,finished_at=? WHERE id=?').run(completed?'finished':'abandoned',e.recordedAt,b.a.id);if(res)saveResult(d,b,res);touch(d,e,b.x);return res??{id:b.a.id};});}
 case 'exam.grade':{const b=attempt(d,r.id);version(b.x,r);const q=b.exam.questions.find(q=>q.id===r.questionId);if(b.a.state!=='finished'||!q||q.grading!=='manual')throw Error('not manual grading');const score=number(r.score,0,q.points);return change(d,b.a.id,r.action,{questionId:q.id,score},e=>{d.prepare('INSERT INTO exam_manual_scores VALUES(?,?,?,?,?,?) ON CONFLICT(attempt_id,question_id) DO UPDATE SET score=excluded.score,event_id=excluded.event_id').run(b.a.id,b.a.exam_id,b.a.revision,q.id,score,e.eventId);const res=result(d,b);saveResult(d,b,res);touch(d,e,b.x);return res;});}
 default:throw Error('unknown personal action');}}
+
+// Shared deterministic period calculation for validated reference sync replay.
+export {period as habitPeriod};

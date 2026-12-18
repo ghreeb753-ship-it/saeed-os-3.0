@@ -19,7 +19,7 @@ public partial class MainWindow : Window {
    Directory.CreateDirectory(data);readerLayout=ReaderLayout.Load(ReaderLayoutPath);
    var env=await CoreWebView2Environment.CreateAsync(BundledWebView2,Path.Combine(data,"webview"));
    await Shell.EnsureCoreWebView2Async(env);
-   var web=Shell.CoreWebView2;Shell.AcceleratorKeyPressed+=LayoutAccelerator;
+   var web=Shell.CoreWebView2;Shell.PreviewKeyDown+=ReaderKeys;
    web.Settings.AreHostObjectsAllowed=false;web.Settings.AreDevToolsEnabled=false;web.Settings.AreDefaultContextMenusEnabled=false;
    web.SetVirtualHostNameToFolderMapping("saeed-shell.example",Path.Combine(root,"apps","desktop-ui","src"),CoreWebView2HostResourceAccessKind.Deny);
    web.NavigationStarting+=(_,a)=>{if(a.Uri!=Origin)a.Cancel=true;};

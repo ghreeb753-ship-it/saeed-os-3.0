@@ -16,6 +16,7 @@
     <Button Content="+" Click="ZoomIn" Padding="12,8"/><Button Content="−" Click="ZoomOut" Padding="12,8"/><Button Content="100%" Click="ZoomReset" Padding="12,8"/>
     <TextBlock x:Name="ReaderTitle" Foreground="White" Margin="12" TextTrimming="CharacterEllipsis" MaxWidth="250"/>
    </WrapPanel>
+   <Button x:Name="ReaderExitFull" Grid.Row="0" HorizontalAlignment="Right" Content="خروج من ملء الشاشة · Esc" Padding="8,3" Visibility="Collapsed" Click="ExitFullClick"/>
    <Grid x:Name="ReaderContent" Grid.Row="1"/><TextBlock x:Name="ReaderStatus" Grid.Row="2" Foreground="White" Margin="8" TextWrapping="Wrap"/>
   </Grid>
  </Grid>
