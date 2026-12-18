@@ -262,5 +262,15 @@
     "native_device_acceptance": false,
     "physical_wifi_hotspot_tested": false,
     "actual_notification_delivery": false
+  },
+  "post_stage20_flexible_windows": {
+    "status": "native_and_trusted_shell_layout_improved_acceptance_open",
+    "scope": "side/stacked/reading/fullscreen and hide/restore native reader, independent splitter proportions, shell focus and keyboard/pointer sidebar resizing, device-local layout preferences",
+    "focused_local_node_cases_passed": 65,
+    "new_node_cases_passed": 5,
+    "native_layout_console_tests": "added; CI execution pending",
+    "windows_native_ui_acceptance": false,
+    "physical_device_tests": false,
+    "html_exam_fullscreen_acceptance": false
   }
 }

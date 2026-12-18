@@ -49,6 +49,9 @@ jobs:
       - name: Install Inno Setup
         shell: powershell
         run: choco install innosetup --no-progress -y
+      - name: Verify native layout preferences
+        shell: powershell
+        run: dotnet run --project tests/windows-layout/WindowsLayoutTests.csproj -c Release
       - name: Build WPF application
         shell: powershell
         run: |
