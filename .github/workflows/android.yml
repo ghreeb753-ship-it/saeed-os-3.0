@@ -39,6 +39,14 @@ jobs:
             -PsaeedVersionCode=42 \
             -PsaeedPython=python3 \
             :app:assembleRelease
+      - name: Build signed debug APK for device trial
+        working-directory: apps/android
+        run: |
+          gradle --no-daemon --stacktrace \
+            -PsaeedApplicationId=org.saeedos.stage13 \
+            -PsaeedVersionCode=42 \
+            -PsaeedPython=python3 \
+            :app:assembleDebug
       - name: Verify APK exists
         shell: bash
         run: |
@@ -51,4 +59,10 @@ jobs:
           path: |
             apps/android/app/build/outputs/apk/release/app-release-unsigned.apk
             android-apk.sha256
+          if-no-files-found: error
+      - name: Upload signed debug APK for trial
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAEED-OS-Mobile-3.0-debug-trial
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
