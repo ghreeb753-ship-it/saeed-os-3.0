@@ -21,8 +21,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - run: npm install --ignore-scripts
       - run: npm test
+        env:
+          SAEED_REQUIRE_JAVA_SYNC: '1'
       - run: python3 tests/build_preflight_test.py
       - run: python3 tests/build_layout_smoke.py
 

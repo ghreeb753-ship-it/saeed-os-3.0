@@ -7,6 +7,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
+import {once} from 'node:events';
+import {makeSyncServer,syncClient,newPairingSecret} from '../apps/windows/runtime/sync-transport.mjs';
+import {NodeBlobStorage} from '../apps/windows/runtime/blob-storage.mjs';
 import {execFileSync} from 'node:child_process';
 import {openDatabase} from '../apps/windows/runtime/today.mjs';
 import {studyCommand} from '../apps/windows/runtime/study.mjs';
@@ -15,7 +18,7 @@ import {personalCommand,readPersonal} from '../apps/windows/runtime/personal.mjs
 import {worksCommand,readWorks,workFile} from '../apps/windows/runtime/works.mjs';
 import {initSync,localId,trustPeer,inventory,exportEvents,receiveEvents} from '../apps/windows/runtime/sync-events.mjs';
 import {studyAdapter} from '../apps/mobile-ui/src/study-adapter.js';
-let dir,manifest,mobileSync,localPersonal;
+let dir,manifest,mobileSync;
 before(async()=>{
  dir=mkdtempSync(join(tmpdir(),'saeed-mobile-sync-'));
  execFileSync('python3',['apps/android/prepare_sync_assets.py',dir]);
@@ -26,7 +29,6 @@ before(async()=>{
  }
  manifest=JSON.parse(readFileSync(join(dir,'sync-queries.json'),'utf8')).map((q,i)=>({...q,id:'s'+i}));
  ({mobileSync}=await import(pathToFileURL(join(dir,'ui','sync-service.js'))));
- ({personalCommand:localPersonal}=await import(pathToFileURL(join(dir,'ui','personal-shared.js'))));
 });
 after(()=>{if(dir)rmSync(dir,{recursive:true,force:true});});
 function fixture(t){
@@ -87,4 +89,15 @@ test('mobile sync: metadata for submitted file remains sealed without claiming l
  await worksCommand(f.a,join(f.root,'desktop','db.sqlite'),{action:'submission.record',ownerId:id,version:1,submittedAt:new Date().toISOString(),method:'local',files:[{versionId:v.id,role:'submitted'}]});
  applied(f.pull(),3);assert.equal(f.b.prepare('SELECT count(*) n FROM sealed_submissions').get().n,1);assert.equal(f.b.prepare('SELECT COUNT(*) n FROM local_blobs WHERE hash=?').get(v.hash).n,0);
  assert.throws(()=>f.b.exec('DELETE FROM submissions'),/immutable/);
+});
+
+test('mobile sync: portable orchestrator exchanges paired-device data over real TLS with no transaction across network waits',async t=>{
+ const f=fixture(t),key=join(f.root,'key.pem'),cert=join(f.root,'cert.pem'),secret=newPairingSecret();
+ execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=localhost','-keyout',key,'-out',cert],{stdio:'ignore'});
+ const certificate=readFileSync(cert),server=makeSyncServer({db:f.a,storage:new NodeBlobStorage(join(f.root,'desktop','vault')),key:readFileSync(key),cert:certificate,peerId:f.device,secret});
+ server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});
+ const call=syncClient({host:'127.0.0.1',port:server.address().port,certificate,peerId:f.peer,localDeviceId:f.device,secret});
+ personalCommand(f.a,{action:'note.create',title:'Desktop'});personalCommand(f.b,{action:'note.create',title:'Mobile'});
+ const r=await f.mobile.exchange(f.peer,async request=>{f.b.exec('BEGIN IMMEDIATE');f.b.exec('ROLLBACK');return call(request);});
+ assert.equal(r.stalled,false);assert.equal(r.sent,1);assert.equal(r.received,1);assert.deepEqual(readPersonal(f.a).notes,readPersonal(f.b).notes);
 });

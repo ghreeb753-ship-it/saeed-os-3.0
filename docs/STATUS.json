@@ -309,11 +309,24 @@
   "post_stage20_mobile_sync_data_adapter": {
     "status": "portable_fixed_sql_data_layer_implemented_native_gate_open",
     "scope": "shared event replay and direct-origin export through Android native-shaped fixed-ID transaction adapter; native startup creates sync schema",
-    "focused_mobile_adapter_tests_passed": 4,
+    "focused_mobile_adapter_tests_passed": 5,
     "focused_sync_regression_tests_passed": 49,
     "network_transport_bound_to_android": false,
     "pairing_ui": false,
     "physical_device_acceptance": false,
-    "android_pr_workflow": "enabled for internal build only"
+    "android_pr_workflow": "enabled for internal build only",
+    "android_candidate_build": "passed (50333310803)",
+    "portable_tls_orchestration": "loopback passed with host-owned reference client"
+  },
+  "post_stage20_android_tls_pairing_components": {
+    "status": "native_transport_and_protected_credential_component_source_implemented_integration_open",
+    "java_tls_loopback_tests_passed": 3,
+    "native_android_bridge_exposed": false,
+    "internet_permission_enabled": false,
+    "native_keystore_device_verified": false,
+    "pairing_ui_implemented": false,
+    "native_hotspot_verified": false,
+    "final_release": false,
+    "ci": "pending"
   }
 }
