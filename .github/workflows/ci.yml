@@ -1,0 +1,74 @@
+name: SAEED OS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation-tests:
+    name: Foundation tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: python3 tests/build_preflight_test.py
+      - run: python3 tests/build_layout_smoke.py
+
+  windows-build:
+    name: Windows x64 build candidate
+    runs-on: windows-2022
+    needs: foundation-tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Inno Setup
+        shell: powershell
+        run: choco install innosetup --no-progress -y
+      - name: Build WPF application
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force build\windows | Out-Null
+          dotnet publish apps\windows\Host\SAEED.Desktop.csproj -c Release -r win-x64 --self-contained true -o build\windows\publish
+      - name: Publish source runtime bundle
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force build\windows\publish\saeed-app\apps\desktop-ui,build\windows\publish\saeed-app\apps\windows,build\windows\publish\saeed-app\packages\database,build\windows\publish\saeed-app\packages\protocols,build\windows\publish\saeed-app\dist,build\windows\publish\saeed-app\runtime\python | Out-Null
+          Copy-Item apps\desktop-ui\src build\windows\publish\saeed-app\apps\desktop-ui\src -Recurse
+          Copy-Item apps\windows\runtime build\windows\publish\saeed-app\apps\windows\runtime -Recurse
+          Copy-Item packages\database\migrations build\windows\publish\saeed-app\packages\database\migrations -Recurse
+          Copy-Item packages\protocols\adapters build\windows\publish\saeed-app\packages\protocols\adapters -Recurse
+          Copy-Item dist build\windows\publish\saeed-app\dist -Recurse
+          Copy-Item package.json build\windows\publish\saeed-app\package.json
+          Copy-Item (Get-Command node).Source build\windows\publish\saeed-app\runtime\node.exe
+          $pythonExe = (Get-Command python).Source
+          Copy-Item (Split-Path $pythonExe)\* build\windows\publish\saeed-app\runtime\python -Recurse -Force
+      - name: Build installer
+        shell: powershell
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\SAEED-OS.iss'
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAEED-OS-Desktop-3.0-Setup
+          path: build\installer\SAEED-OS-Desktop-3.0-Setup.exe
+          if-no-files-found: error
