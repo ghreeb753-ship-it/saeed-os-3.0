@@ -273,7 +273,8 @@
     "physical_device_tests": false,
     "html_exam_fullscreen_acceptance": false,
     "first_windows_compile": "failed on unavailable WebView2 accelerator event; corrected to WPF PreviewKeyDown and native exit, rerun pending",
-    "combined_focused_local_node_cases_passed": 72
+    "combined_focused_local_node_cases_passed": 72,
+    "full_ci": "passed (50330633600), 334 Node cases, 8 Python preflight, native layout and Windows installer build completed"
   },
   "post_stage20_personal_sync": {
     "status": "reference_replay_improved_acceptance_open",
@@ -289,9 +290,20 @@
     ],
     "focused_local_sync_tests_passed": 39,
     "new_cases_passed": 7,
-    "full_ci_for_this_change": "pending",
+    "full_ci_for_this_change": "passed (50330633600)",
     "native_android_transport_verified": false,
     "physical_wifi_hotspot_tested": false,
     "scoped_work_notes_supported": false
+  },
+  "post_stage20_work_exam_sync": {
+    "status": "reference_replay_implemented_acceptance_open",
+    "scope": "work, scoped notes, immutable Vault file revisions and submissions, native exam attempts and grades",
+    "full_ci": "pending",
+    "native_android_transport_verified": false,
+    "physical_wifi_hotspot_tested": false,
+    "html_exam_sync_supported": false,
+    "focused_sync_tests_passed": 49,
+    "new_sync_tests_passed": 10,
+    "focused_regression_tests_passed": 82
   }
 }

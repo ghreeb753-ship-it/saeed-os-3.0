@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash,randomBytes} from 'node:crypto';
-import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -9,6 +9,7 @@ import {once} from 'node:events';
 import {openDatabase} from '../apps/windows/runtime/today.mjs';
 import {studyCommand} from '../apps/windows/runtime/study.mjs';
 import {calendarCommand,readCalendar} from '../apps/windows/runtime/calendar.mjs';
+import {worksCommand,readWorks,detail as workDetail,workFile} from '../apps/windows/runtime/works.mjs';
 import {personalCommand,readPersonal} from '../apps/windows/runtime/personal.mjs';
 import {NodeBlobStorage} from '../apps/windows/runtime/blob-storage.mjs';
 import * as c from '../dist/db/core/src/index.js';
@@ -196,7 +197,80 @@ test('sync personal: forged habit period rejected without inserting activity',t=
  personalCommand(f.a,{action:'habit.log',id,sourceKey:'source',value:1});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.key='1900-01-01';
  assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(f.b.prepare('SELECT COUNT(*) n FROM habit_logs').get().n,0);
 });
-test('sync personal: preserve unsupported scoped work note instead of misclassifying it as standalone',t=>{
+test('sync work: forged scoped note remains a conflict instead of becoming standalone',t=>{
  const f=fixture(t);atomicChange(f.a,{...ev(),entityId:randomUUID(),operation:'note.create',payload:{ownerId:randomUUID(),parentId:randomUUID(),title:'work note',body:'data'}},()=>{});
- assert.equal(deliver(f.a,f.b).results[0].state,'unsupported');assert.equal(readPersonal(f.b).notes.length,0);assert.equal(pendingEvents(f.b).length,1);
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readPersonal(f.b).notes.length,0);assert.equal(pendingEvents(f.b).length,1);
+});
+
+const work=(f,d,r)=>worksCommand(d,join(f.dir,d===f.a?'a':'b','db.sqlite'),r);
+const file=(f,d,r)=>workFile(d,join(f.dir,d===f.a?'a':'b','db.sqlite'),r);
+const applied=(a,b,n)=>assert.deepEqual(deliver(a,b).results.map(x=>x.state),Array(n).fill('applied'));
+const version=(d,id)=>d.prepare('SELECT version FROM entities WHERE id=?').get(id).version;
+const sampleExam=(contentId=randomUUID(),revision=1)=>({format:'saeed.exam',version:1,contentId,revision,title:'اختبار',durationSeconds:600,questions:[{id:'q1',type:'single',prompt:'one',points:2,grading:'exact',options:[{id:'a',text:'A'},{id:'b',text:'B'}],correct:['a']},{id:'q2',type:'text',prompt:'explain',points:3,grading:'manual'}]});
+test('sync work: project, assignment, milestone, scoped folders/notes and opposite-device states',async t=>{
+ const f=fixture(t),sub=randomUUID();c.addStudyItems(f.a,ev(),ctx(null),[{id:sub,kind:'subject',title:'Math'}]);
+ const a=(await work(f,f.a,{action:'assignment.create',title:'واجب',subjectId:sub,dueAt:'2027-01-01T00:00:00.000Z'})).id;
+ const p=(await work(f,f.a,{action:'project.create',title:'مشروع'})).id;
+ const task=(await work(f,f.a,{action:'task.create',title:'مهمة',projectId:p,milestone:true})).id;
+ const root=readWorks(f.a).projects[0].folder_id,folder=(await work(f,f.a,{action:'folder.create',ownerId:p,parentId:root,title:'ملفات'})).id;
+ const note=(await work(f,f.a,{action:'note.create',ownerId:p,parentId:folder,title:'ملاحظات',body:'عمل'})).id;
+ applied(f.a,f.b,6);assert.deepEqual(readWorks(f.b),readWorks(f.a));assert.deepEqual(workDetail(f.b,p),workDetail(f.a,p));assert.equal(workDetail(f.b,p).nodes.find(x=>x.id===note).parent_id,folder);
+ await work(f,f.b,{action:'item.state',id:task,version:1,state:'done'});await work(f,f.b,{action:'item.edit',id:a,version:1,title:'واجب معدل'});await work(f,f.b,{action:'item.state',id:a,version:2,state:'done'});applied(f.b,f.a,3);assert.equal(readWorks(f.a).projects[0].done,1);assert.deepEqual(readWorks(f.a),readWorks(f.b));
+ await work(f,f.a,{action:'item.state',id:p,version:1,state:'archived'});applied(f.a,f.b,1);assert.ok(readWorks(f.b).projects[0].archived_at);
+});
+test('sync work: concurrent edits and cross-owner note are retained, never overwrite',async t=>{
+ const f=fixture(t),a=(await work(f,f.a,{action:'project.create',title:'A'})).id,b=(await work(f,f.a,{action:'project.create',title:'B'})).id;applied(f.a,f.b,2);
+ await work(f,f.a,{action:'item.edit',id:a,version:1,title:'A local'});await work(f,f.b,{action:'item.edit',id:a,version:1,title:'A remote'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readWorks(f.b).projects.find(x=>x.id===a).title,'A remote');
+ const f2=fixture(t),a2=(await work(f2,f2.a,{action:'project.create',title:'A'})).id,b2=(await work(f2,f2.a,{action:'project.create',title:'B'})).id;applied(f2.a,f2.b,2);
+ await work(f2,f2.a,{action:'note.create',ownerId:a2,parentId:a2,title:'note',body:'data'});const packet=exportEvents(f2.a,inventory(f2.b));packet.body.events[0].payload.ownerId=b2;
+ assert.equal(receiveEvents(f2.b,localId(f2.a),packet).results[0].state,'conflict');assert.equal(readPersonal(f2.b).notes.length,0);
+});
+test('sync work: file versions, sealed submission, real TLS and verified missing bytes',async t=>{
+ const f=fixture(t),id=(await work(f,f.a,{action:'assignment.create',title:'تسليم'})).id,src=join(f.dir,'answer.txt');
+ writeFileSync(src,'first');const v1=await file(f,f.a,{action:'add',ownerId:id,parentId:id,path:src});writeFileSync(src,'second');const v2=await file(f,f.a,{action:'revise',ownerId:id,id:v1.ownerId,version:1,path:src});
+ const s=(await work(f,f.a,{action:'submission.record',ownerId:id,version:1,submittedAt:new Date().toISOString(),method:'upload',files:[{versionId:v1.id,role:'submitted'},{versionId:v2.id,role:'evidence'}]})).id;
+ const {call}=await network(t,f);const result=await exchange(f.b,localId(f.a),call);assert.equal(result.received,4);assert.equal(result.stalled,false);
+ assert.equal(workDetail(f.b,id).submissions[0].id,s);assert.deepEqual(workDetail(f.b,id),workDetail(f.a,id));assert.throws(()=>f.b.exec('DELETE FROM submissions'),/immutable/);
+ for(const v of [v1,v2]){assert.equal(await f.sb.inspect(v),'missing');assert.equal((await fetchBlob(f.b,f.sb,call,v.hash)).complete,true);assert.equal(await f.sb.inspect(v),'available');}
+ await work(f,f.b,{action:'file.trash',ownerId:id,id:v1.ownerId,version:2});assert.equal((await exchange(f.b,localId(f.a),call)).sent,1);assert.ok(workDetail(f.a,id).files[0].deleted_at);
+ assert.equal(workDetail(f.a,id).submissions[0].files.length,2);await work(f,f.a,{action:'file.restore',ownerId:id,id:v1.ownerId,version:3});assert.equal((await exchange(f.b,localId(f.a),call)).received,1);assert.equal(workDetail(f.b,id).files[0].deleted_at,null);
+});
+test('sync work: tampered submission rolls back every row and no cursor advance',async t=>{
+ const f=fixture(t),a=(await work(f,f.a,{action:'assignment.create',title:'A'})).id,b=(await work(f,f.a,{action:'assignment.create',title:'B'})).id;applied(f.a,f.b,2);
+ const src=join(f.dir,'answer.txt');writeFileSync(src,'first');const v=await file(f,f.a,{action:'add',ownerId:a,parentId:a,path:src});applied(f.a,f.b,1);
+ await work(f,f.a,{action:'submission.record',ownerId:a,version:1,submittedAt:new Date().toISOString(),method:'upload',files:[{versionId:v.id,role:'submitted'}]});
+ const p=exportEvents(f.a,inventory(f.b));p.body.events[0].payload.files.push({versionId:randomUUID(),role:'submitted'});assert.equal(receiveEvents(f.b,localId(f.a),p).results[0].state,'conflict');assert.equal(workDetail(f.b,a).submissions.length,0);assert.equal(version(f.b,a),1);
+});
+test('sync exam: timed native import, start, answer, finish, manual grade, retry and abandon',async t=>{
+ const f=fixture(t),exam=sampleExam(),id=exam.contentId;
+ personalCommand(f.a,{action:'exam.import',exam});const {call}=await network(t,f);assert.equal((await exchange(f.b,localId(f.a),call)).received,1);
+ const attempt=personalCommand(f.b,{action:'exam.start',id,mode:'timed'}).id;assert.equal((await exchange(f.b,localId(f.a),call)).sent,1);
+ personalCommand(f.a,{action:'exam.answer',id:attempt,version:1,questionId:'q1',answer:['a']});personalCommand(f.a,{action:'exam.answer',id:attempt,version:2,questionId:'q2',answer:['explanation']});personalCommand(f.a,{action:'exam.finish',id:attempt,version:3});
+ assert.equal((await exchange(f.b,localId(f.a),call)).received,3);assert.equal(personalCommand(f.b,{action:'exam.read',id:attempt}).result.pending,3);
+ personalCommand(f.b,{action:'exam.grade',id:attempt,version:4,questionId:'q2',score:1});assert.equal((await exchange(f.b,localId(f.a),call)).sent,1);
+ assert.equal(personalCommand(f.a,{action:'exam.read',id:attempt}).result.earned,3);assert.deepEqual(personalCommand(f.a,{action:'exam.read',id:attempt}),personalCommand(f.b,{action:'exam.read',id:attempt}));
+ const retry=personalCommand(f.a,{action:'exam.start',id,retryId:attempt,mode:'practice'}).id;personalCommand(f.a,{action:'exam.abandon',id:retry,version:1});assert.equal((await exchange(f.b,localId(f.a),call)).received,2);const r=personalCommand(f.b,{action:'exam.read',id:retry});assert.equal(r.state,'abandoned');assert.deepEqual(r.questions.map(q=>q.id),['q2']);
+});
+test('sync exam: revisions preserve in-progress pinned questions and reject concurrent import',t=>{
+ const f=fixture(t),exam=sampleExam();personalCommand(f.a,{action:'exam.import',exam});applied(f.a,f.b,1);const id=personalCommand(f.a,{action:'exam.start',id:exam.contentId}).id;applied(f.a,f.b,1);
+ const v2={...exam,revision:2,title:'v2'};personalCommand(f.b,{action:'exam.import',exam:v2});applied(f.b,f.a,1);assert.equal(personalCommand(f.a,{action:'exam.read',id}).revision,1);
+ personalCommand(f.a,{action:'exam.import',exam:{...v2,revision:3,title:'A'}});personalCommand(f.b,{action:'exam.import',exam:{...v2,revision:3,title:'B'}});assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(readPersonal(f.b).exams[0].title,'B');
+});
+test('sync exam: invalid forged answers rejected without partial state',t=>{
+ const f=fixture(t),exam=sampleExam();personalCommand(f.a,{action:'exam.import',exam});const id=personalCommand(f.a,{action:'exam.start',id:exam.contentId}).id;applied(f.a,f.b,2);
+ personalCommand(f.a,{action:'exam.answer',id,version:1,questionId:'q1',answer:['a']});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.answer=['invalid option'];assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(version(f.b,id),1);assert.equal(f.b.prepare('SELECT count(*) n FROM exam_answers').get().n,0);
+});
+test('sync exam: simultaneous answers conflict without erasing receiving answer',t=>{
+ const f=fixture(t),exam=sampleExam();personalCommand(f.a,{action:'exam.import',exam});const id=personalCommand(f.a,{action:'exam.start',id:exam.contentId}).id;applied(f.a,f.b,2);
+ personalCommand(f.a,{action:'exam.answer',id,version:1,questionId:'q1',answer:['a']});personalCommand(f.b,{action:'exam.answer',id,version:1,questionId:'q1',answer:['b']});assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.deepEqual(personalCommand(f.b,{action:'exam.read',id}).answers.q1,['b']);
+});
+test('sync exam: out-of-range manual score is rejected, pending result preserved',t=>{
+ const f=fixture(t),exam=sampleExam();personalCommand(f.a,{action:'exam.import',exam});const id=personalCommand(f.a,{action:'exam.start',id:exam.contentId}).id;personalCommand(f.a,{action:'exam.finish',id,version:1});applied(f.a,f.b,3);
+ personalCommand(f.a,{action:'exam.grade',id,version:2,questionId:'q2',score:2});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.score=4;
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(personalCommand(f.b,{action:'exam.read',id}).result.pending,3);assert.equal(version(f.b,id),2);
+});
+test('sync work: malicious file name cannot register partial metadata',async t=>{
+ const f=fixture(t),src=join(f.dir,'answer.txt');writeFileSync(src,'hi');const id=(await work(f,f.a,{action:'assignment.create',title:'A'})).id;applied(f.a,f.b,1);
+ const v=await file(f,f.a,{action:'add',ownerId:id,parentId:id,path:src});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.filename='../outside.txt';assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(workDetail(f.b,id).files.length,0);assert.equal(f.b.prepare('SELECT count(*) n FROM blobs').get().n,0);
 });

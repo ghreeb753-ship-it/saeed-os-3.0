@@ -51,3 +51,4 @@ default:throw Error('unknown personal action');}}
 
 // Shared deterministic period calculation for validated reference sync replay.
 export {period as habitPeriod};
+export {getExam as syncGetExam,attempt as syncAttempt,result as syncExamResult,deadline as syncExamDeadline,saveResult as syncSaveExamResult};
