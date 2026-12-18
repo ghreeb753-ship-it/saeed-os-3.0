@@ -1,0 +1,39 @@
+name: SAEED OS Local Sync Acceptance
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  local-sync:
+    name: TLS and resumable sync loopback
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install and compile shared runtime
+        run: |
+          npm install --ignore-scripts
+          npm run build
+      - name: Run sync acceptance tests
+        shell: bash
+        run: |
+          mkdir -p build/reports
+          node --test tests/sync.test.mjs 2>&1 | tee build/reports/local-sync.tap
+      - name: Upload local sync evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAEED-local-sync-evidence
+          path: |
+            build/reports/local-sync.tap
+            docs/LOCAL-SYNC-ACCEPTANCE-2026-12-18.md
+          if-no-files-found: error
