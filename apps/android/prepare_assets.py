@@ -51,6 +51,7 @@ portable=portable.replace('const get=(d,id)=>','export const get=(d,id)=>').repl
 projection=source[source.index('const tree='):source.index('async function digestFile')]
 (out/'ui/integration-shared.js').write_text(head+portable+'\n'+projection,encoding='utf8')
 
+subprocess.run([sys.executable,str(root/'apps/android/prepare_sync_assets.py'),str(out)],cwd=root,check=True)
 subprocess.run(['node',str(root/'apps/android/generate_study_queries.mjs'),str(out)],cwd=root,check=True)
 
 shutil.copy2(root/'apps/desktop-ui/src/model.js',out/'ui/model.js')
@@ -67,3 +68,4 @@ for i,p in enumerate(sorted((root/'packages/database/migrations').glob('*.sql'))
     if any(line.strip() and not line.lstrip().startswith('--') for line in current.splitlines()): raise ValueError(f'Incomplete SQL {p}')
     migrations.append({'version':i,'statements':statements})
 (out/'migrations.json').write_text(json.dumps(migrations,ensure_ascii=False),encoding='utf8')
+

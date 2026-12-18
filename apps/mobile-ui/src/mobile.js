@@ -1,3 +1,5 @@
+import {studyAdapter} from './study-adapter.js';
+import {mobileSync} from './sync-service.js';
 import {selectedPackage} from './package-picker.js';
 import {createDomains} from './domain-ui.js';
 import {createStudyUI} from './study-ui.js';
@@ -25,3 +27,21 @@ $('#preferences').addEventListener('cancel',ev=>{ev.preventDefault();closePrefer
 const domains=createDomains({changed:()=>{snapshot=null;}});
 const study=createStudyUI({root:$('#content'),dialog:$('#quick'),body:$('#quick-body'),language:()=> (draft??prefs).lang,changed:()=>{snapshot=null;},isActive:()=>page==='study'});
 window.saeedSelectedPackage=selectedPackage;window.saeedSelectedFile=x=>study.selected(x);window.saeedReaderEvent=(token,m)=>study.readerEvent(token,m);window.saeedReaderClosed=()=>study.readerClosed();window.saeedReaderFailed=()=>study.readerFailed();apply();refresh();
+
+
+if(window.SaeedSync){
+ const button=document.querySelector('#sync-open');button.hidden=false;button.addEventListener('click',()=>window.SaeedSync.open());
+ let current=null,serial=0;const replies=new Map();
+ window.saeedSyncReply=(ticket,id,raw)=>{if(ticket!==current)return;const p=replies.get(id);if(!p)return;clearTimeout(p.timer);replies.delete(id);if(raw===null)p.reject(Error('sync request refused'));else try{p.resolve(JSON.parse(raw));}catch(e){p.reject(e);}};
+ window.saeedStartSync=async(ticket,peerId)=>{
+  if(current){window.SaeedSync.finish(ticket,JSON.stringify({ok:false}));return;}
+  current=ticket;
+  try{const response=await fetch('/study-queries.json',{cache:'no-store'});if(!response.ok)throw Error('sync manifest missing');
+   const adapter=studyAdapter(await response.json(),(action,raw)=>window.SaeedStudy.call(action,raw)),service=mobileSync(adapter);
+   const call=body=>new Promise((resolve,reject)=>{const id=String(++serial);const timer=setTimeout(()=>{replies.delete(id);reject(Error('sync timeout'));},30000);replies.set(id,{resolve,reject,timer});window.SaeedSync.request(ticket,id,JSON.stringify(body));});
+   const r=await service.exchange(peerId,call);window.SaeedSync.finish(ticket,JSON.stringify({ok:true,sent:r.sent,received:r.received,stalled:r.stalled}));
+  }catch{window.SaeedSync.finish(ticket,JSON.stringify({ok:false}));}
+  finally{current=null;}
+ };
+ window.saeedSyncCompleted=()=>document.querySelector('#refresh').click();
+}

@@ -13,7 +13,7 @@
     "scope": "finish open product requirements, obtain native build and identity evidence, build and validate before final acceptance"
   },
   "all_product_requirements": "pending implementation or acceptance evidence",
-  "release": "BLOCKED: no native binaries",
+  "release": "BLOCKED: internal native build artifacts exist; final signed release and product acceptance remain unverified",
   "platform_tests": "not run",
   "stage_02": {
     "status": "database_foundation_verified_locally",
@@ -220,5 +220,123 @@
     "final_exe_exists": false,
     "product_accepted_groups": 0,
     "remaining": "docs/STAGE20-RELEASE.md; docs/STAGE19-AUDIT.md; docs/REQUIREMENTS-AUDIT.csv"
+  },
+  "cloud_build_checkpoint": {
+    "source_commit": "2d6e7f4ce4648a58c215bfb3d895469c7e249db0",
+    "android_run": 50203426803,
+    "windows_and_foundation_ci_run": 50203427006,
+    "local_sync_run": 50203426742,
+    "android_internal_build_passed": true,
+    "windows_installer_build_passed": true,
+    "android_release_unsigned_artifact": 17185822082,
+    "android_debug_trial_artifact": 17185452348,
+    "windows_internal_installer_artifact": 17184413235,
+    "native_device_acceptance_verified": false,
+    "original_signing_identity_verified": false,
+    "final_release": false
+  },
+  "post_stage20_sync": {
+    "status": "local_reference_improved_acceptance_open",
+    "scope": "versioned full sibling reorder replay with conflict preservation; direct-origin-only TLS push/pull; canonical reorder payload",
+    "local_focused_tests_passed": 24,
+    "new_regression_cases_passed": 6,
+    "local_runtime": "Node 24 with existing TypeScript transpiled using stripTypeScriptTypes; real SQLite and TLS loopback",
+    "full_ci_for_this_change": "passed",
+    "hotspot_wifi_verified": false,
+    "native_platform_tests_verified": false
+  },
+  "post_stage20_calendar_sync": {
+    "status": "reference_replay_improved_acceptance_open",
+    "supported_new_operations": [
+      "calendar.series.create",
+      "calendar.exception.create",
+      "calendar.personal.create",
+      "lecture.postpone",
+      "lecture.cancel",
+      "calendar.attendance.mark"
+    ],
+    "focused_local_sync_tests_passed": 32,
+    "new_tests_passed": 8,
+    "runtime": "Node 24, transpiled existing TypeScript, SQLite and TLS loopback",
+    "full_ci_for_this_change": "passed (50327576860)",
+    "native_device_acceptance": false,
+    "physical_wifi_hotspot_tested": false,
+    "actual_notification_delivery": false
+  },
+  "post_stage20_flexible_windows": {
+    "status": "native_and_trusted_shell_layout_improved_acceptance_open",
+    "scope": "side/stacked/reading/fullscreen and hide/restore native reader, independent splitter proportions, shell focus and keyboard/pointer sidebar resizing, device-local layout preferences",
+    "focused_local_node_cases_passed": 65,
+    "new_node_cases_passed": 5,
+    "native_layout_console_tests": "10/10 passed in Windows CI run 50329740155",
+    "windows_native_ui_acceptance": false,
+    "physical_device_tests": false,
+    "html_exam_fullscreen_acceptance": false,
+    "first_windows_compile": "failed on unavailable WebView2 accelerator event; corrected to WPF PreviewKeyDown and native exit, rerun pending",
+    "combined_focused_local_node_cases_passed": 72,
+    "full_ci": "passed (50330633600), 334 Node cases, 8 Python preflight, native layout and Windows installer build completed"
+  },
+  "post_stage20_personal_sync": {
+    "status": "reference_replay_improved_acceptance_open",
+    "supported_new_operations": [
+      "habit.create",
+      "habit.log",
+      "habit.freeze",
+      "goal.create",
+      "goal.log",
+      "note.create",
+      "note.edit",
+      "item.archive"
+    ],
+    "focused_local_sync_tests_passed": 39,
+    "new_cases_passed": 7,
+    "full_ci_for_this_change": "passed (50330633600)",
+    "native_android_transport_verified": false,
+    "physical_wifi_hotspot_tested": false,
+    "scoped_work_notes_supported": false
+  },
+  "post_stage20_work_exam_sync": {
+    "status": "reference_replay_implemented_acceptance_open",
+    "scope": "work, scoped notes, immutable Vault file revisions and submissions, native exam attempts and grades",
+    "full_ci": "passed (50332088628), foundation and Windows candidate installer",
+    "native_android_transport_verified": false,
+    "physical_wifi_hotspot_tested": false,
+    "html_exam_sync_supported": false,
+    "focused_sync_tests_passed": 49,
+    "new_sync_tests_passed": 10,
+    "focused_regression_tests_passed": 82
+  },
+  "post_stage20_mobile_sync_data_adapter": {
+    "status": "portable_fixed_sql_data_layer_implemented_native_gate_open",
+    "scope": "shared event replay and direct-origin export through Android native-shaped fixed-ID transaction adapter; native startup creates sync schema",
+    "focused_mobile_adapter_tests_passed": 5,
+    "focused_sync_regression_tests_passed": 49,
+    "network_transport_bound_to_android": false,
+    "pairing_ui": false,
+    "physical_device_acceptance": false,
+    "android_pr_workflow": "enabled for internal build only",
+    "android_candidate_build": "passed (50333310803)",
+    "portable_tls_orchestration": "loopback passed with host-owned reference client"
+  },
+  "post_stage20_android_tls_pairing_components": {
+    "status": "native_transport_and_protected_credential_component_source_implemented_integration_open",
+    "java_tls_loopback_tests_passed": 3,
+    "native_android_bridge_exposed": false,
+    "internet_permission_enabled": false,
+    "native_keystore_device_verified": false,
+    "pairing_ui_implemented": false,
+    "native_hotspot_verified": false,
+    "final_release": false,
+    "ci": "pending"
+  },
+  "local_sync_acceptance_2026_12_18": {
+    "status": "native_controller_source_and_reference_bidirectional_blob_test_passed",
+    "focused_sync_tests_passed": 52,
+    "native_build_verified": false,
+    "physical_hotspot_verified": false,
+    "production_signing_verified": false,
+    "full_at_rest_encryption_verified": false,
+    "all_import_formats_verified": false,
+    "report": "docs/ACCEPTANCE-REPORT-2026-12-18.md"
   }
 }
