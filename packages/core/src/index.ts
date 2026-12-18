@@ -33,7 +33,23 @@ export function addStudyItems(db:Database,e:EventInput,c:StudyContext,items:read
 }
 export type Selection={id:string;version:number};
 function selection(items:readonly Selection[]){if(!Array.isArray(items)||!items.length||items.length>500)throw Error('invalid selection');const s=items.map(x=>({id:id(x.id),version:int(x.version,1)}));if(new Set<string>(s.map(x=>x.id)).size!==s.length)throw Error('duplicate selection');return s;}
-export function moveStudyItems(db:Database,e:EventInput,c:StudyContext,items:readonly Selection[]):Receipt{const parent=target(c),s=selection(items);return atomicChange(db,{...e,entityId:s[0]!.id,operation:'study.move',payload:{parent,items:s}},ev=>{destination(db,parent);const selected=new Set<string>(s.map(x=>x.id));for(const x of s){study(db,x.id);expected(db,x.id,x.version,ev);if(ancestors(db,x.id).some(a=>a.id!==x.id&&selected.has(String(a.id))))throw Error('overlapping selection');if(parent!==null&&ancestors(db,parent).some(a=>a.id===x.id))throw Error('parent cycle');}if(parent!==null)dependency(db,ev,entity(db,parent).last_event_id);let sort=Number(db.prepare('SELECT COALESCE(MAX(sort_key),0) AS n FROM entities WHERE parent_id IS ?').get(parent)?.n);for(const x of s){db.prepare('UPDATE entities SET parent_id=?,sort_key=? WHERE id=?').run(parent,int(++sort),x.id);touch(db,e,ev,x.id);}});}
+export function moveStudyItems(db:Database,e:EventInput,c:StudyContext,items:readonly Selection[]):Receipt{
+ const parent=target(c),s=selection(items);
+ // A move's position must be part of the immutable event. On retry use the original
+ // placement; retain compatibility with events written before the field existed.
+ const prior=db.prepare('SELECT payload_json FROM change_events WHERE event_id=?').get(e.eventId);
+ const old=prior?JSON.parse(String(prior.payload_json)):null;
+ const nextSort=()=>int(Number(db.prepare('SELECT COALESCE(MAX(sort_key),0) AS n FROM entities WHERE parent_id IS ?').get(parent)?.n)+1);
+ const startSortKey=prior&&Object.hasOwn(old,'startSortKey')?int(old.startSortKey):nextSort();
+ const payload=prior&&!Object.hasOwn(old,'startSortKey')?{parent,items:s}:{parent,items:s,startSortKey};
+ return atomicChange(db,{...e,entityId:s[0]!.id,operation:'study.move',payload},ev=>{
+  destination(db,parent);const selected=new Set<string>(s.map(x=>x.id));
+  for(const x of s){study(db,x.id);expected(db,x.id,x.version,ev);if(ancestors(db,x.id).some(a=>a.id!==x.id&&selected.has(String(a.id))))throw Error('overlapping selection');if(parent!==null&&ancestors(db,parent).some(a=>a.id===x.id))throw Error('parent cycle');}
+  if(parent!==null)dependency(db,ev,entity(db,parent).last_event_id);
+  if(nextSort()!==startSortKey)throw Error('destination ordering changed; retry move');
+  for(const [i,x] of s.entries()){db.prepare('UPDATE entities SET parent_id=?,sort_key=? WHERE id=?').run(parent,int(startSortKey+i),x.id);touch(db,e,ev,x.id);}
+ });
+}
 export function deleteStudyItems(db:Database,e:EventInput,items:readonly Selection[],deleted:boolean):Receipt{const s=selection(items);flag(deleted);return atomicChange(db,{...e,entityId:s[0]!.id,operation:deleted?'study.delete':'study.restore',payload:{items:s}},ev=>{const selected=new Set<string>(s.map(x=>x.id));for(const x of s){const r=expected(db,x.id,x.version,ev,!deleted);const a=ancestors(db,x.id);if(a.some(n=>!studyKinds.has(String(n.kind))))throw Error('outside study library');if(a.some(n=>n.id!==x.id&&(n.deleted_at!==null||selected.has(String(n.id)))))throw Error('restore or select ancestor first');if((r.deleted_at!==null)===deleted)throw Error('already in requested state');}for(const x of s){db.prepare('UPDATE entities SET deleted_at=? WHERE id=?').run(deleted?e.recordedAt:null,x.id);touch(db,e,ev,x.id);}});}
 export function studyChildren(db:Database,parent:string|null):Row[]{destination(db,parent);return db.prepare('SELECT * FROM entities WHERE parent_id IS ? AND deleted_at IS NULL ORDER BY sort_key,id').all(parent).filter(x=>studyKinds.has(String(x.kind)));}
 export function setPoint(db:Database,e:EventInput,key:string,version:number,checked:boolean):Receipt{key=id(key);flag(checked);return atomicChange(db,{...e,entityId:key,operation:'study.point',payload:{version,checked}},ev=>{study(db,key);if(expected(db,key,version,ev).kind!=='point')throw Error('not a point');db.prepare('INSERT INTO point_state(entity_id,checked,event_id) VALUES(?,?,?) ON CONFLICT(entity_id) DO UPDATE SET checked=excluded.checked,event_id=excluded.event_id').run(key,checked?1:0,ev);touch(db,e,ev,key);});}

@@ -44,7 +44,7 @@ c4c7e4c46218f13be44a9cb7e6a3c4729b555fcb3c09df792b226a323ad40428  ./apps/mobile-
 1ccd72a64bd5ac4819bb353d7d8b863fbbc247d883911ae87bca520464ddf2f8  ./apps/mobile-ui/src/package-service.js
 35956edfc429d16b6c351c332f6fd16754823e1bcc5fd55bc1ea0f4523ee8187  ./apps/mobile-ui/src/projection.js
 48eb318361ca2c2e949e66db4d1d5bf4d9335a923b6a17ba13527620cf429d7a  ./apps/mobile-ui/src/study-adapter.js
-54417bacf6df3fbd51816a6e766bb763873d28f8432153691958a17a346ccd98  ./apps/mobile-ui/src/study-service.js
+819cf2da971808e1e5b5f5907f9a073d9ef35c303228c7f6390f75818dd272b6  ./apps/mobile-ui/src/study-service.js
 67ffde3ccf34a3f13c23adfc65a1cdb700192748371008e7361f4f1fd0bd51e4  ./apps/mobile-ui/src/study-ui.js
 a1e43b20276b6a60234449350dfeec45a32b3c0db153db1630d7270bcac0ebe7  ./apps/windows/Host/App.xaml
 e59d69ae21c747ab8b007e7af54ebeb00418ae38dd7f7513cf6e45ee8bef971d  ./apps/windows/Host/App.xaml.cs
@@ -66,12 +66,14 @@ b0c3f22f14699dd824e6c6f599685fe3b51e42ccbefe7126163c8ff7897f14c1  ./apps/windows
 5a7c4de25a64811237055319b9c29f18c6467f5bc6d90fb6ba07830b0187244c  ./apps/windows/runtime/study.mjs
 d85f768fa673808ad4a279afa937bf27e43ba40e01155bf357f29092e04c7f91  ./apps/windows/runtime/sync-cli.mjs
 4f557701ea3e7233f62bda587b02c8e50170dea4b37940a8c19f44f366ced194  ./apps/windows/runtime/sync-domain-events.mjs
-2d3f51c0ee6ccdb9f0198d885eb5bcdebbfd3d04131ce4c4c85141baa118c4e0  ./apps/windows/runtime/sync-events.mjs
+04575dbb910003641043518ad075bd95f1eb462b2045879fd24e66a1ed5f3576  ./apps/windows/runtime/sync-events.mjs
+c90c685a0fcfe1b26610f214f5abd3056a7a0c33269888f927d06fe4b8be6bb5  ./apps/windows/runtime/sync-library-events.mjs
 36e9274b4c7c6e4f849d2be87dcc0056696fc0c322074d7e46459e870e6c38d7  ./apps/windows/runtime/sync-transport.mjs
 86d8ec5133fbf1548e2a7540f7441b335c461078f9e8f1df605fd4a72a9111a2  ./apps/windows/runtime/today.mjs
 cf3c4539831adb223284124cdaac16f3c1f5ec9ae14e4babd94345fb14c3b782  ./apps/windows/runtime/works.mjs
 de944a3a714459c22490797f838b4631e9c2e30065b34c8121880c4891896dd7  ./docs/ARCHITECTURE.md
 9567fd7283453f24e18501c6bf05b1e8fd2e8380723fcd986cd57352c6b31bda  ./docs/CHATGPT-DEVELOPMENT-01.md
+afd39bd9a676b8227b2a1e5460421317d61ea1c5d597ad1f898dd35ff73e93bd  ./docs/CHATGPT-DEVELOPMENT-02.md
 9e0e0a6abb2329f7fb2d334bc4828c5a37a7bc1b3dfb7f8c86a5c9ec9de21cd7  ./docs/CORE.md
 e8d0d6b28d01f069a9579667dd5276b6f77f8774461fff4d458a82ce78897556  ./docs/DATABASE.md
 8eac9368709ff40e0f24f45a654b921f260b91a189ca7e175aae9d3c1a39890f  ./docs/DESKTOP-CALENDAR.md
@@ -167,7 +169,7 @@ a3ff373ba3b76f1795ac6a9af383dd901f6a30ec8d3ec986e6cdc13287ef17e2  ./docs/STAGES.
 2f2808d991e14cced8ae9fc3f3e972f8ed8835d7a316f911e9a3b83fabeb4b37  ./installer/SAEED-OS.iss
 e60d18ed5b7103712cef44bfe56abfffcdb00bae8dac6f4191a0e6fba2cac98d  ./package.json
 131cbfb88f47bf8e4e72af4743199cd18958cafa76d3472976f4b487cd092f41  ./packages/contracts/src/index.ts
-429e2bb301bfe7daf52b90d08242d1c1ab6f11243a01f68375393661f946f579  ./packages/core/src/index.ts
+815526f01d1fbf4d77c02d90337e2043171baf19abdca587cccc70e68cb7aede  ./packages/core/src/index.ts
 182f931e6bec63f9d58a2e6231ae823146265a5896fc92eaeb01f7492dd291fb  ./packages/database/migrations/001-foundation.sql
 482251bb1052cb6c6f0631c4e4bd3f0d6f69cdbef2d945c13985681e25c19576  ./packages/database/migrations/002-domains.sql
 dc13a48cdca82465a95b4227b2eb1cb308c79b2402be5a408a13ca233c585c04  ./packages/database/migrations/003-personal.sql
@@ -196,7 +198,7 @@ f6ecaa5721eea023b597e53da09dbd61a5ed862bdcaf6c34ee40b3c1ca2c5b9c  ./packages/pro
 6c5b8b3c549177bfe8df02b5631094637afb0ca1189e197a0f54deef756578ad  ./packages/protocols/sdk/saeed-connect.js
 96efc0c9bddccdf709da771915911c8ddf5e6f189fa4e07a122fb31eb7bfac00  ./packages/protocols/src/index.ts
 2907ac8820a38b1f7861cd13206085c5630e684879880bee5a4fd7567b5ca4e7  ./packages/vault/adapters/node.mjs
-9bbedea5697fd181e37be68617dba94a300251c96faaa5c783457c780fe5a2bd  ./packages/vault/src/index.ts
+1a1e107177c71e27d7a7bdfcb79016f7702433a8a28adea6ab166d8e1f61d01d  ./packages/vault/src/index.ts
 316674d7be395ea4f291960d442102613cb1bd7c28900923da7f8d3d30d949a5  ./requirements/baseline.txt
 ac52f492546f7d93adae033a89e7bde7a8622b6ff1336c6bebb54047123f218b  ./requirements/requirements.json
 ae435bbda97a5544246ce630aeaed24208d5bee3a6455d567494f7d121c69427  ./tests/build_layout_smoke.py
@@ -217,7 +219,7 @@ b5219e02fd8a7fe39ad1619a14c57fc8bdbf7c5417a84d5b252978403dbbe83a  ./tests/mobile
 c7a0e2b5b725a3e0d1a89101009a2549ac0bee811e416a6e25a577a81fda4446  ./tests/personal.test.mjs
 2ee9cf175ed2b2943ebe2a86788d465cd7726e023af68c0164bccb3299bed65e  ./tests/protocols.test.mjs
 0d29f2feee2706c2f40b38e3e6b3a0b8b7898e72e43d61ff1e963b5279d23a83  ./tests/reader.test.mjs
-b4398a0404c0f058e2fb11955e14e138b298186f2586a3961bd2259c3ff453b3  ./tests/sync.test.mjs
+a13fd7630b5cd44187a0f3e1ec1e40f6d25b4e4981a7bc0517c544fd2e67c21a  ./tests/sync.test.mjs
 22f9c0484a69b6b6f14b9a9ba6d6a106d41ebef3699ccd1c953b659412b553a4  ./tests/vault.test.mjs
 24b3156499727509f1fce09d3b0996f377bef2277d9afe3af63b245c7fd148e0  ./tests/works.test.mjs
 5ef55e2f50716d6221d32b9634bcdd39dcaed1a550d80001f9f89279b35d925e  ./tools/audit-stage19.py
