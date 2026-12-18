@@ -66,7 +66,7 @@ jobs:
           Copy-Item package.json build\windows\publish\saeed-app\package.json
           Copy-Item (Get-Command node).Source build\windows\publish\saeed-app\runtime\node.exe
           $pythonExe = (Get-Command python).Source
-          Copy-Item (Split-Path $pythonExe)\* build\windows\publish\saeed-app\runtime\python -Recurse -Force
+          Copy-Item -Path (Join-Path (Split-Path $pythonExe) '*') -Destination build\windows\publish\saeed-app\runtime\python -Recurse -Force
       - name: Build installer
         shell: powershell
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\SAEED-OS.iss'
