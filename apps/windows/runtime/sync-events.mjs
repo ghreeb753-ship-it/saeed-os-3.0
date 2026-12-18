@@ -25,14 +25,16 @@ export function assertTrusted(db,peer){initSync(db);req(get(db,'SELECT 1 FROM sy
 export function inventory(db){return all(db,'SELECT device_id AS deviceId,COUNT(*) AS n,MAX(sequence) AS max FROM change_events GROUP BY device_id').map(r=>{req(r.n===r.max,'noncontiguous local log');return {deviceId:r.deviceId,sequence:r.max};});}
 function wire(db,r){return {eventId:r.event_id,deviceId:r.device_id,entityId:r.entity_id,sequence:r.sequence,logicalClock:r.logical_clock,occurredAt:r.occurred_at,recordedAt:r.recorded_at,operation:r.operation,payload:JSON.parse(r.payload_json),dependencies:all(db,'SELECT depends_on FROM event_dependencies WHERE event_id=? ORDER BY depends_on',r.event_id).map(x=>x.depends_on)};}
 const envelope=(sender,type,body)=>({format:'saeed.sync',version:1,senderId:sender,sessionId:randomUUID(),type,body});
-export function exportEvents(db,clocks,limit=100){
+export function exportEvents(db,clocks,limit=100,{localOnly=false}={}){
  const c=syncEnvelope(envelope(localId(db),'inventory',{clocks})).body.clocks;
- num(limit,1);req(limit<=100,'batch too large');
+ num(limit,1);req(limit<=100,'batch too large');bool(localOnly);
+ const origin=localOnly?localId(db):null;
  // Filter acknowledged rows in SQLite before materializing a bounded batch.
  // A peer with no entry for an origin starts at sequence zero.
  const rows=all(db,`WITH peer AS (SELECT json_extract(value,'$.deviceId') AS device_id,json_extract(value,'$.sequence') AS sequence FROM json_each(?))
  SELECT e.* FROM change_events e LEFT JOIN peer p ON e.device_id=p.device_id
- WHERE e.sequence>COALESCE(p.sequence,0) ORDER BY e.logical_clock,e.device_id,e.sequence LIMIT ?`,JSON.stringify(c),limit);
+ WHERE e.sequence>COALESCE(p.sequence,0) AND (? IS NULL OR e.device_id=?)
+ ORDER BY e.logical_clock,e.device_id,e.sequence LIMIT ?`,JSON.stringify(c),origin,origin,limit);
  return envelope(localId(db),'events',{events:rows.map(r=>wire(db,r))});
 }
 const containers=new Set(['subject','section','chapter','lesson','folder']);
@@ -43,11 +45,21 @@ function expected(db,e,key,v,deleted=false){const a=chain(db,key),r=a[0];req(r&&
 function add(db,e,id,kind,p,title,sort=0,data={}){run(db,'INSERT INTO entities(id,kind,parent_id,title,sort_key,data_json,version,created_at,updated_at,last_event_id) VALUES(?,?,?,?,?,?,1,?,?,?)',entityId(id),kind,p,text(title),num(sort),JSON.stringify(data),e.recordedAt,e.recordedAt,e.eventId);}
 function touch(db,e,id){run(db,'UPDATE entities SET version=version+1,updated_at=?,last_event_id=? WHERE id=?',e.recordedAt,e.eventId,id);}
 function revision(db,e,rev,p){const doc=e.entityId;req(Array.isArray(p.pageIds)&&p.pageIds.length<=100000&&new Set(p.pageIds).size===p.pageIds.length,'invalid pages');const hash=sha256(p.hash);req(get(db,'SELECT 1 FROM blobs WHERE hash=?',hash),'missing blob metadata');const protocol=p.protocol===null?null:text(p.protocol,128);run(db,'INSERT INTO document_revisions VALUES(?,?,?,?,?,?)',doc,rev,hash,protocol,e.recordedAt,e.eventId);for(const [i,page] of p.pageIds.entries()){text(page,128);run(db,'INSERT OR IGNORE INTO document_pages VALUES(?,?)',doc,page);run(db,'INSERT INTO revision_pages VALUES(?,?,?,?)',doc,rev,page,i+1);}run(db,'INSERT INTO document_heads VALUES(?,?) ON CONFLICT(document_id) DO UPDATE SET revision=excluded.revision',doc,rev);}
-const supported=new Set(['study.add','study.rename','study.delete','study.restore','study.point','vault.blob.register','document.register','document.revise','document.link','page.open','page.complete','progress.reset']);
+const supported=new Set(['study.add','study.rename','study.delete','study.restore','study.reorder','study.point','vault.blob.register','document.register','document.revise','document.link','page.open','page.complete','progress.reset']);
 function apply(db,e){const p=e.payload,d=e.entityId,ev=e.eventId;switch(e.operation){
 case 'study.add':{fields(p,['parent','entries']);const par=parent(db,p.parent);req(Array.isArray(p.entries)&&p.entries.length>0&&p.entries.length<=500,'invalid entries');req(d===(par??p.entries[0].id),'target mismatch');for(const x of p.entries){fields(x,['id','kind','title','sortKey','independentPoint']);req(kinds.has(x.kind)&&x.kind!=='html','invalid study kind');add(db,e,x.id,x.kind,par,x.title,x.sortKey,x.kind==='point'?{independentPoint:bool(x.independentPoint)}:{});}break;}
 case 'study.rename':fields(p,['version','title']);expected(db,e,d,p.version);run(db,'UPDATE entities SET title=? WHERE id=?',text(p.title),d);touch(db,e,d);break;
 case 'study.delete':case 'study.restore':{fields(p,['items']);req(Array.isArray(p.items)&&p.items.length>0&&p.items.length<=500&&p.items[0].id===d,'invalid selection');const ids=new Set(p.items.map(x=>entityId(x.id)));req(ids.size===p.items.length,'duplicate selection');const restore=e.operation==='study.restore';for(const x of p.items){fields(x,['id','version']);expected(db,e,x.id,x.version,restore);req(!chain(db,x.id).slice(1).some(a=>ids.has(a.id)),'overlapping selection');}for(const x of p.items){run(db,'UPDATE entities SET deleted_at=? WHERE id=?',restore?null:e.recordedAt,x.id);touch(db,e,x.id);}break;}
+case 'study.reorder':{
+ fields(p,['parent','items']);const par=parent(db,p.parent);
+ req(Array.isArray(p.items)&&p.items.length>0&&p.items.length<=500,'invalid reorder');
+ req(d===(par??p.items[0]?.id),'target mismatch');
+ const ids=new Set();for(const x of p.items){fields(x,['id','version']);const r=expected(db,e,entityId(x.id),x.version);req(r.parent_id===par&&!ids.has(x.id),'invalid reorder selection');ids.add(x.id);}
+ // A reorder describes the entire visible sibling set. Never discard peer additions or silently change a partial order.
+ const actual=all(db,'SELECT id,kind FROM entities WHERE parent_id IS ? AND deleted_at IS NULL',par).filter(r=>kinds.has(r.kind));
+ req(actual.length===ids.size&&actual.every(r=>ids.has(r.id)),'concurrent sibling change');
+ for(const [i,x] of p.items.entries()){run(db,'UPDATE entities SET sort_key=? WHERE id=?',i,x.id);touch(db,e,x.id);}break;
+}
 case 'study.point':fields(p,['version','checked']);req(expected(db,e,d,p.version).kind==='point','not point');run(db,'INSERT INTO point_state(entity_id,checked,event_id) VALUES(?,?,?) ON CONFLICT(entity_id) DO UPDATE SET checked=excluded.checked,event_id=excluded.event_id',d,bool(p.checked)?1:0,ev);touch(db,e,d);break;
 case 'vault.blob.register':{fields(p,['hash','sizeBytes','mediaType']);const h=sha256(p.hash),n=num(p.sizeBytes),m=text(p.mediaType,128),old=get(db,'SELECT * FROM blobs WHERE hash=?',h);if(old)req(old.size_bytes===n,'blob collision');else run(db,'INSERT INTO blobs VALUES(?,?,?,?)',h,n,m,e.recordedAt);break;}
 case 'document.register':fields(p,['hash','pageIds','protocol']);run(db,'INSERT INTO documents VALUES(?,?,?)',d,e.recordedAt,ev);revision(db,e,1,p);run(db,'INSERT INTO progress_epochs VALUES(?,?,?)',d,ev,ev);run(db,'INSERT INTO progress_heads VALUES(?,?)',d,ev);break;

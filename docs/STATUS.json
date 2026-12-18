@@ -13,7 +13,7 @@
     "scope": "finish open product requirements, obtain native build and identity evidence, build and validate before final acceptance"
   },
   "all_product_requirements": "pending implementation or acceptance evidence",
-  "release": "BLOCKED: no native binaries",
+  "release": "BLOCKED: internal native build artifacts exist; final signed release and product acceptance remain unverified",
   "platform_tests": "not run",
   "stage_02": {
     "status": "database_foundation_verified_locally",
@@ -220,5 +220,29 @@
     "final_exe_exists": false,
     "product_accepted_groups": 0,
     "remaining": "docs/STAGE20-RELEASE.md; docs/STAGE19-AUDIT.md; docs/REQUIREMENTS-AUDIT.csv"
+  },
+  "cloud_build_checkpoint": {
+    "source_commit": "2d6e7f4ce4648a58c215bfb3d895469c7e249db0",
+    "android_run": 50203426803,
+    "windows_and_foundation_ci_run": 50203427006,
+    "local_sync_run": 50203426742,
+    "android_internal_build_passed": true,
+    "windows_installer_build_passed": true,
+    "android_release_unsigned_artifact": 17185822082,
+    "android_debug_trial_artifact": 17185452348,
+    "windows_internal_installer_artifact": 17184413235,
+    "native_device_acceptance_verified": false,
+    "original_signing_identity_verified": false,
+    "final_release": false
+  },
+  "post_stage20_sync": {
+    "status": "local_reference_improved_acceptance_open",
+    "scope": "versioned full sibling reorder replay with conflict preservation; direct-origin-only TLS push/pull; canonical reorder payload",
+    "local_focused_tests_passed": 24,
+    "new_regression_cases_passed": 6,
+    "local_runtime": "Node 24 with existing TypeScript transpiled using stripTypeScriptTypes; real SQLite and TLS loopback",
+    "full_ci_for_this_change": "pending",
+    "hotspot_wifi_verified": false,
+    "native_platform_tests_verified": false
   }
 }

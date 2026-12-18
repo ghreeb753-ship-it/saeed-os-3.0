@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {once} from 'node:events';
 import {openDatabase} from '../apps/windows/runtime/today.mjs';
+import {studyCommand} from '../apps/windows/runtime/study.mjs';
 import {NodeBlobStorage} from '../apps/windows/runtime/blob-storage.mjs';
 import * as c from '../dist/db/core/src/index.js';
 import {atomicChange} from '../dist/db/database/src/index.js';
@@ -38,3 +39,50 @@ test('sync: inbox conflict survives database reopen',t=>{const f=fixture(t),id=m
 test('sync: TLS rejects a different certificate',async t=>{const f=fixture(t),{options}=await network(t,f);const key=join(f.dir,'other.key'),cert=join(f.dir,'other.crt');execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN=other','-keyout',key,'-out',cert],{stdio:'ignore'});await assert.rejects(syncClient({...options,certificate:readFileSync(cert)})({action:'inventory'}));});
 test('sync audit: export selects only missing events with bounded ordered batches',t=>{const f=fixture(t);for(let i=0;i<130;i++)makeFolder(f.a);const origin=localId(f.a);const first=exportEvents(f.a,[{deviceId:origin,sequence:119}],5);assert.deepEqual(first.body.events.map(x=>x.sequence),[120,121,122,123,124]);assert.deepEqual(exportEvents(f.a,[{deviceId:origin,sequence:124}],100).body.events.map(x=>x.sequence),[125,126,127,128,129,130]);assert.equal(exportEvents(f.a,[{deviceId:origin,sequence:130}],5).body.events.length,0);assert.throws(()=>exportEvents(f.a,[],101));});
 test('sync audit: multiple origin cursors remain independently filtered and ordered',t=>{const f=fixture(t);const id=makeFolder(f.a);deliver(f.a,f.b);c.renameStudyItem(f.b,ev(),id,1,'B');deliver(f.b,f.a);makeFolder(f.a);const a=localId(f.a),b=localId(f.b);const p=exportEvents(f.a,[{deviceId:a,sequence:1},{deviceId:b,sequence:0}],100);assert.deepEqual(p.body.events.map(x=>[x.deviceId,x.sequence]),[[b,1],[a,2]]);assert.deepEqual(exportEvents(f.a,[{deviceId:a,sequence:2}],1).body.events.map(x=>x.deviceId),[b]);});
+
+// Reordering is a full, versioned sibling-list operation; conflicts must preserve the local tree.
+const ordering=(db,p)=>c.studyChildren(db,p).map(r=>({id:r.id,version:r.version}));
+const reorder=(db,p,items)=>studyCommand(db,{action:'reorder',parentId:p,items});
+test('sync: reorder preserves explicit sibling order and versions across devices',t=>{
+ const f=fixture(t),p=makeFolder(f.a);const ids=[randomUUID(),randomUUID(),randomUUID()];
+ c.addStudyItems(f.a,ev(),ctx(p),ids.map((id,sortKey)=>({id,kind:'folder',title:id,sortKey})));
+ deliver(f.a,f.b);reorder(f.a,p,ordering(f.a,p).reverse());
+ const r=deliver(f.a,f.b);assert.equal(r.results[0].state,'applied');
+ assert.deepEqual(ordering(f.a,p),ordering(f.b,p));assert.deepEqual(ordering(f.b,p).map(r=>r.id),[...ids].reverse());
+ reorder(f.b,p,ordering(f.b,p).reverse());assert.equal(deliver(f.b,f.a).results[0].state,'applied');
+ assert.deepEqual(ordering(f.a,p).map(r=>r.id),ids);
+});
+test('sync: reorder conflicts with concurrent sibling addition without losing local order',t=>{
+ const f=fixture(t),p=makeFolder(f.a);c.addStudyItems(f.a,ev(),ctx(p),[1,2].map(sortKey=>({id:randomUUID(),kind:'folder',title:String(sortKey),sortKey})));deliver(f.a,f.b);
+ reorder(f.a,p,ordering(f.a,p).reverse());c.addStudyItems(f.b,ev(),ctx(p),[{id:randomUUID(),kind:'folder',title:'Third',sortKey:3}]);
+ const original=ordering(f.b,p);const r=deliver(f.a,f.b);assert.equal(r.results[0].state,'conflict');assert.match(r.results[0].reason,/sibling/);assert.deepEqual(ordering(f.b,p),original);assert.equal(pendingEvents(f.b)[0].state,'conflict');
+});
+test('sync: malformed partial reorder cannot mutate siblings',t=>{
+ const f=fixture(t),p=makeFolder(f.a);c.addStudyItems(f.a,ev(),ctx(p),[1,2].map(sortKey=>({id:randomUUID(),kind:'folder',title:String(sortKey),sortKey})));deliver(f.a,f.b);
+ reorder(f.a,p,ordering(f.a,p).reverse());const packet=exportEvents(f.a,inventory(f.b));const original=ordering(f.b,p);packet.body.events[0].payload.items.splice(1);
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.deepEqual(ordering(f.b,p),original);
+});
+function otherPeer(t,f,label){const db=openDatabase(join(f.dir,label,'db.sqlite'));t.after(()=>db.close());return db;}
+function pair(a,b){trustPeer(a,localId(b));trustPeer(b,localId(a));}
+test('sync: direct TLS exchange does not forward events from third-party origins on pull or push',async t=>{
+ const f=fixture(t),cdb=otherPeer(t,f,'c'),ddb=otherPeer(t,f,'d');pair(f.a,cdb);pair(f.b,ddb);
+ const cId=makeFolder(cdb),dId=makeFolder(ddb);assert.equal(deliver(cdb,f.a).results[0].state,'applied');assert.equal(deliver(ddb,f.b).results[0].state,'applied');
+ const aId=makeFolder(f.a),bId=makeFolder(f.b);const {call}=await network(t,f);const result=await exchange(f.b,localId(f.a),call);
+ assert.equal(result.received,1);assert.equal(result.sent,1);assert.equal(result.stalled,false);
+ const has=(db,id)=>Boolean(db.prepare('SELECT 1 FROM entities WHERE id=?').get(id));
+ assert.ok(has(f.a,bId));assert.ok(has(f.b,aId));assert.ok(has(f.a,cId));assert.ok(has(f.b,dId));assert.equal(has(f.b,cId),false);assert.equal(has(f.a,dId),false);
+ // The general developer export remains available for inspection; the transport never relays it.
+ assert.ok(exportEvents(f.a,[]).body.events.some(e=>e.deviceId===localId(cdb)));assert.ok(exportEvents(f.a,[],100,{localOnly:true}).body.events.every(e=>e.deviceId===localId(f.a)));
+});
+
+test('sync: root reorder normalizes the command to ids and versions',t=>{
+ const f=fixture(t),first=makeFolder(f.a),second=makeFolder(f.a);deliver(f.a,f.b);
+ const requested=[{id:second,version:1,title:'ignored'},{id:first,version:1,extra:true}];reorder(f.a,null,requested);
+ const packet=exportEvents(f.a,inventory(f.b));assert.deepEqual(packet.body.events[0].payload.items,[{id:second,version:1},{id:first,version:1}]);
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'applied');assert.deepEqual(ordering(f.b,null).map(x=>x.id),[second,first]);
+});
+test('sync: malformed duplicate reorder cannot mutate siblings',t=>{
+ const f=fixture(t);makeFolder(f.a);makeFolder(f.a);deliver(f.a,f.b);reorder(f.a,null,ordering(f.a,null).reverse());
+ const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.items[1]={...packet.body.events[0].payload.items[0]};
+ const original=ordering(f.b,null);assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.deepEqual(ordering(f.b,null),original);
+});

@@ -67,3 +67,9 @@ Added strict normalized legacy export inspection and migration to an isolated de
 
 ## Stage 20 — build preparation, release blocked
 Verified Stage 19 checkpoint. Added internal Android and Windows build preparation, runtime selection for Windows and a fail-closed prerequisite probe. TypeScript and Android asset generation passed; eight new Python preflight cases, 64 focused existing Node cases and reference packaging-layout smoke passed. No native APK/EXE or installer built; no final product acceptance, all Stage 19 blockers still apply. Read `docs/STAGE20-RELEASE.md` before continuing. This archive is an engineering source handoff, not a user-installable preview or final release.
+
+## Post-stage 20 — cloud build evidence and local sync continuation
+
+GitHub Actions at commit `2d6e7f4ce4648a58c215bfb3d895469c7e249db0` successfully built an **internal Windows x64 installer**, an **unsigned Android release APK**, and a **debug-signed Android APK with the isolated development identity**. These are internal artifacts, not the final approved product. See `docs/STATUS.json` for run/artifact IDs; legacy signing identity, real native device testing, physical Wi-Fi/Hotspot and product requirements are still unverified. The archived Stage 20 statements above describe their historical checkpoint, not current cloud build availability.
+
+Continued work: added conflict-safe sync of the full study sibling order, canonical reorder event payloads, and local-origin-only TLS export to prevent unsupported third-party forwarding. 24 focused local sync cases passed (six added). Full CI for this change remains to be run, and all product acceptance gates remain open. See `docs/LOCAL-SYNC.md`. No schema migrations, signing changes, or release gate bypasses. `SHA256SUMS` belongs to the historical source checkpoint, rather than a live manifest of later Git commits.
