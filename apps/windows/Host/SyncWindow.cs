@@ -32,8 +32,8 @@ internal sealed class SyncWindow : Window {
  readonly TextBox port=new(){Text="29433",FlowDirection=FlowDirection.LeftToRight};
  readonly TextBox peer=new(){MaxLength=36,FlowDirection=FlowDirection.LeftToRight};
  readonly TextBox pairing=new(){IsReadOnly=true,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,FlowDirection=FlowDirection.LeftToRight,MinHeight=120,MaxHeight=220,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
- readonly Button start=new(){Content="بدء جلسة محلية",IsEnabled=false,Padding=new Thickness(12,8)};
- readonly Button stop=new(){Content="إيقاف الجلسة",IsEnabled=false,Padding=new Thickness(12,8)};
+ readonly Button start=new(){Content="بدء جلسة محلية",IsEnabled=false,Padding=new Thickness(12,8,12,8)};
+ readonly Button stop=new(){Content="إيقاف الجلسة",IsEnabled=false,Padding=new Thickness(12,8,12,8)};
  Process? worker;
  Task? stderrDrain;
  bool initializing=true,busy,closing,allowClose;

@@ -57,9 +57,9 @@ export function applyDomainEvent(db,e){
   const r=required(db,e,d,null,p.version);req(Object.hasOwn(tables,r.kind),'invalid work kind');
   if(r.kind==='task'&&r.parent_id!==null)liveProject(db,r.parent_id);
   if(edit){req(r.archived_at===null,'archived item');run(db,'UPDATE entities SET title=? WHERE id=?',text(p.title),d);}
-  else {req(states[r.kind].includes(p.state),'invalid work state');const column=r.kind==='task'?'state':'status';
-   // Both identifier interpolations above are fixed enumerations, never user-provided SQL.
-   run(db,`UPDATE ${tables[r.kind]} SET ${column}=? WHERE id=?`,p.state,d);run(db,'UPDATE entities SET archived_at=? WHERE id=?',p.state==='archived'?e.recordedAt:null,d);}
+  else {req(states[r.kind].includes(p.state),'invalid work state');
+   // Explicit literal queries also allow generation of the native mobile SQL allowlist.
+   if(r.kind==='assignment')run(db,'UPDATE assignments SET status=? WHERE id=?',p.state,d);else if(r.kind==='project')run(db,'UPDATE projects SET status=? WHERE id=?',p.state,d);else run(db,'UPDATE tasks SET state=? WHERE id=?',p.state,d);run(db,'UPDATE entities SET archived_at=? WHERE id=?',p.state==='archived'?e.recordedAt:null,d);}
   touch(db,e,d);return;
  }
  case 'calendar.personal.create':{

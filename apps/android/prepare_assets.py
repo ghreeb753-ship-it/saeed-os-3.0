@@ -52,6 +52,7 @@ projection=source[source.index('const tree='):source.index('async function diges
 (out/'ui/integration-shared.js').write_text(head+portable+'\n'+projection,encoding='utf8')
 
 subprocess.run(['node',str(root/'apps/android/generate_study_queries.mjs'),str(out)],cwd=root,check=True)
+subprocess.run(['node',str(root/'apps/android/generate_sync_assets.mjs'),str(out)],cwd=root,check=True)
 
 shutil.copy2(root/'apps/desktop-ui/src/model.js',out/'ui/model.js')
 shutil.copy2(root/'apps/desktop-ui/src/shell.css',out/'ui/shared.css')

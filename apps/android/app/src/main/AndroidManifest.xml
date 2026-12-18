@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- No INTERNET or broad storage permissions in this foundation. -->
+    <!-- Native local TLS only. WebViews remain restricted to bundled/local resources. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="SAEED OS" android:icon="@drawable/saeed_candidate" android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>

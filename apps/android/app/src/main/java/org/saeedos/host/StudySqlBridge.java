@@ -22,7 +22,7 @@ final class StudySqlBridge {
     private final Runnable timeout=()->abort();
     StudySqlBridge(SQLiteDatabase db,JSONArray list)throws Exception{
         this.db=db;
-        for(int i=0;i<list.length();i++){JSONObject q=list.getJSONObject(i);String id=q.getString("id"),sql=q.getString("sql"),mode=q.getString("mode");if(!id.matches("s[0-9]+")||sql.contains(";")||!(mode.equals("read")&&(sql.startsWith("SELECT ")||sql.startsWith("WITH RECURSIVE "))||mode.equals("write")&&(sql.startsWith("INSERT ")||sql.startsWith("UPDATE ")||sql.startsWith("DELETE "))))throw new IllegalArgumentException("invalid manifest");if(manifest.put(id,q)!=null)throw new IllegalArgumentException("duplicate query");}
+        for(int i=0;i<list.length();i++){JSONObject q=list.getJSONObject(i);String id=q.getString("id"),sql=q.getString("sql"),mode=q.getString("mode");if(!id.matches("s[0-9]+")||sql.contains(";")||!(mode.equals("read")&&(sql.startsWith("SELECT ")||sql.startsWith("WITH RECURSIVE ")||sql.startsWith("WITH peer AS "))||mode.equals("write")&&(sql.startsWith("INSERT ")||sql.startsWith("UPDATE ")||sql.startsWith("DELETE "))))throw new IllegalArgumentException("invalid manifest");if(manifest.put(id,q)!=null)throw new IllegalArgumentException("duplicate query");}
         thread.start();handler=new Handler(thread.getLooper());
     }
     @JavascriptInterface public String call(String action,String raw){
