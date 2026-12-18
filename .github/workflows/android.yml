@@ -2,6 +2,8 @@ name: SAEED OS Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 
@@ -14,6 +16,11 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install shared build dependencies
+        run: npm install --ignore-scripts
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,6 +28,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify native Java TLS transport against desktop runtime
+        run: |
+          npm run build
+          node tests/android-native-transport.mjs
       - name: Install Android SDK 35
         shell: bash
         run: |

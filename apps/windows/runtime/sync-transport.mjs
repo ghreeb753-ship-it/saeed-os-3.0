@@ -13,7 +13,7 @@ const validHash=x=>{if(typeof x!=='string'||! /^[a-f0-9]{64}$/.test(x))throw Err
 const token=x=>{if(typeof x!=='string'||! /^[a-f0-9]{64}$/.test(x))throw Error('invalid pairing secret');return x;};
 export const newPairingSecret=()=>randomBytes(32).toString('hex');
 const integer=(x,min,max)=>{if(!Number.isSafeInteger(x)||x<min||x>max)throw Error('invalid integer');return x;};
-function secretEqual(a,b){return typeof a==='string'&&a.length===b.length&&timingSafeEqual(Buffer.from(a),Buffer.from(b));}
+function secretEqual(a,b){return typeof a==='string'&&/^Bearer [a-f0-9]{64}$/.test(a)&&timingSafeEqual(Buffer.from(a,'ascii'),Buffer.from(b,'ascii'));}
 async function jsonBody(stream){let n=0;const parts=[];for await(const c of stream){n+=c.length;if(n>LIMIT)throw Error('message too large');parts.push(c);}return JSON.parse(Buffer.concat(parts).toString('utf8'));}
 function reply(res,code,obj){const data=JSON.stringify(obj);if(Buffer.byteLength(data)>LIMIT){res.writeHead(413).end();return;}res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'}).end(data);}
 function blob(db,h){const b=db.prepare('SELECT hash,size_bytes FROM blobs WHERE hash=?').get(validHash(h));if(!b)throw Error('unknown blob');return {hash:b.hash,sizeBytes:b.size_bytes};}
