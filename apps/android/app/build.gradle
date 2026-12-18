@@ -3,16 +3,16 @@ android {
     namespace 'org.saeedos.host'
     compileSdk 35
     defaultConfig {
-        // A separate development identity until the actual legacy applicationId is verified.
-        applicationId providers.gradleProperty('saeedApplicationId').getOrElse('org.saeedos.stage13')
+        // Independent 3.0 release identity; legacy S17 updates are not claimed. Trial uses a separate suffix.
+        applicationId providers.gradleProperty('saeedApplicationId').getOrElse('org.saeedos.app')
         minSdk 30
         targetSdk 34
-        versionCode providers.gradleProperty('saeedVersionCode').getOrElse('42').toInteger()
-        versionName '3.0-stage13'
+        versionCode providers.gradleProperty('saeedVersionCode').getOrElse('43').toInteger()
+        versionName '3.0.0'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDir "$buildDir/generated/saeedAssets" } }
-    buildTypes { release { minifyEnabled false } }
+    buildTypes { debug { applicationIdSuffix '.trial'; versionNameSuffix '-trial' }; release { minifyEnabled false } }
 }
 tasks.register('prepareSaeedAssets', Exec) {
     workingDir rootProject.projectDir.parentFile.parentFile

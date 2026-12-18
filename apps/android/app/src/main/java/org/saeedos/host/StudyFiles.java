@@ -18,7 +18,7 @@ import java.util.Locale;
 
 /** App-private immutable hash storage. Source paths and object names are never accepted from imported HTML. */
 final class StudyFiles {
-    static final int HTML_LIMIT=1024*1024, FILE_LIMIT=256*1024*1024;
+    static final int HTML_LIMIT=16*1024*1024, FILE_LIMIT=256*1024*1024;
     private final File root;
     StudyFiles(File files){root=new File(files,"vault");}
     private static String hex(byte[] b){StringBuilder s=new StringBuilder();for(byte x:b)s.append(String.format(Locale.ROOT,"%02x",x&255));return s.toString();}
@@ -30,11 +30,11 @@ final class StudyFiles {
         if(uri==null||!"content".equals(uri.getScheme()))throw new IOException("SAF content URI required");String name=null;try(Cursor c=resolver.query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){if(c!=null&&c.moveToFirst())name=c.getString(0);}if(name==null||name.length()>240||name.trim().isEmpty()||!name.equals(name.trim())||name.matches(".*[\\\\/<>:\"|?*\\p{Cntrl}].*")||name.endsWith(".")||name.matches("(?i)(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\\..*)?"))throw new IOException("unsafe filename");String lower=name.toLowerCase(Locale.ROOT);if(lower.endsWith(".saeed")||lower.endsWith(".zip"))throw new IOException("package importer not available");boolean html=lower.endsWith(".html")||lower.endsWith(".htm");String media=html?"text/html":resolver.getType(uri);if(media==null||media.length()>128||!media.matches("[-+a-zA-Z0-9.]+/[-+a-zA-Z0-9.]+"))media="application/octet-stream";
         directory(root);File pending=new File(root,"pending");directory(pending);File temp=File.createTempFile("saeed-",".partial",pending);long size=0;MessageDigest d=MessageDigest.getInstance("SHA-256");try{
             try(InputStream in=resolver.openInputStream(uri);FileOutputStream out=new FileOutputStream(temp)){if(in==null)throw new IOException("unreadable URI");byte[] b=new byte[65536];int k;while((k=in.read(b))!=-1){size+=k;if(size>(html?HTML_LIMIT:FILE_LIMIT))throw new IOException("file limit");d.update(b,0,k);out.write(b,0,k);}out.getFD().sync();}
-            String hash=hex(d.digest());JSONObject result=new JSONObject().put("hash",hash).put("sizeBytes",size).put("filename",name).put("mediaType",media.toLowerCase(Locale.ROOT));if(html){if(size==0)throw new IOException("empty HTML");String decoded=text(java.nio.file.Files.readAllBytes(temp.toPath()));if(decoded.indexOf('\0')>=0)throw new IOException("invalid HTML");result.put("text",decoded);}
+            String hash=hex(d.digest());JSONObject result=new JSONObject().put("hash",hash).put("sizeBytes",size).put("filename",name).put("mediaType",media.toLowerCase(Locale.ROOT));if(html){if(size==0)throw new IOException("empty HTML");String decoded=text(java.nio.file.Files.readAllBytes(temp.toPath()));String metadata=LessonDescriptor.extract(decoded);result.put("metadataJson",metadata==null?JSONObject.NULL:metadata);}
             File target=object(hash);directory(target.getParentFile());try{Os.link(temp.getAbsolutePath(),target.getAbsolutePath());}catch(ErrnoException e){if(e.errno!=OsConstants.EEXIST)throw e;}if(!verify(target,hash,size))throw new IOException("stored blob corrupt");return result;
         }finally{if(!temp.delete()&&temp.exists())android.util.Log.w("Saeed","staging cleanup pending");}
     }
-    String readHtml(String hash,long size)throws Exception{if(size<1||size>HTML_LIMIT)throw new IOException("HTML size");File f=object(hash);if(!verify(f,hash,size))throw new IOException("missing or corrupt lesson");byte[] b=java.nio.file.Files.readAllBytes(f.toPath());if(b.length!=size||!hex(MessageDigest.getInstance("SHA-256").digest(b)).equals(hash))throw new IOException("changed lesson");return text(b);}
+    String readHtml(String hash,long size)throws Exception{if(size<1||size>HTML_LIMIT)throw new IOException("HTML size");File f=object(hash);if(!verify(f,hash,size))throw new IOException("missing or corrupt lesson");byte[] b=java.nio.file.Files.readAllBytes(f.toPath());if(b.length!=size||!hex(MessageDigest.getInstance("SHA-256").digest(b)).equals(hash))throw new IOException("changed lesson");String html=text(b);if(html.indexOf('\0')>=0)throw new IOException("invalid HTML");return html;}
 
     private static final int SYNC_CHUNK=256*1024;
     private static final long SYNC_BUDGET=512L*1024*1024;

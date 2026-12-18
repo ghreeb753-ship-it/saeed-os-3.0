@@ -17,15 +17,15 @@ public partial class MainWindow {
  WindowStyle beforeStyle; WindowState beforeState; ResizeMode beforeResize;
  string? readerUrl;
  JsonElement readerSession;
- bool tracked;
+ bool tracked,readerProgressDirty;
  const string ReaderCsp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'; sandbox allow-scripts";
  async Task ShowReader(JsonElement data){
   if(pendingEvents>0)throw new InvalidOperationException("Reader saves pending");CloseReader(false);var gen=++readerGeneration;
-  var bytes=Convert.FromBase64String(data.GetProperty("htmlBase64").GetString()!);if(bytes.Length>1048576)throw new InvalidOperationException();
+  var bytes=Convert.FromBase64String(data.GetProperty("htmlBase64").GetString()!);if(bytes.Length>16*1024*1024)throw new InvalidOperationException();
   readerSession=data.GetProperty("session").Clone();tracked=data.GetProperty("tracked").GetBoolean();
   var last=data.GetProperty("lastPage");var title=data.GetProperty("title").GetString();
   readerUrl="https://lesson-"+Guid.NewGuid().ToString("N")+".saeed-reader.invalid/content.html";var url=readerUrl;
-  var r=new WebView2();Reader=r;r.PreviewKeyDown+=ReaderKeys;ReaderContent.Children.Add(r);ReaderTitle.Text=title;ReaderStatus.Text=tracked?"التقدم مرتبط بهذا الدرس":"ملف عادي — لا يوجد تتبع تلقائي";SetReaderMode(readerLayout.Mode);
+  var r=new WebView2();Reader=r;r.PreviewKeyDown+=ReaderKeys;ReaderContent.Children.Add(r);ReaderTitle.Text=title;ReaderStatus.Text=tracked?"التقدم مرتبط بهذا الدرس":"ملف عادي — لا يوجد تتبع تلقائي";ReaderProgress.Visibility=tracked?Visibility.Visible:Visibility.Collapsed;if(tracked)DisplayReaderProgress(data.GetProperty("progress"));SetReaderMode(readerLayout.Mode);
   try{
    var env=await CoreWebView2Environment.CreateAsync(BundledWebView2,Path.Combine(this.data,"reader-webview"));
    await r.EnsureCoreWebView2Async(env);if(gen!=readerGeneration||Reader!=r)return;
@@ -35,14 +35,15 @@ public partial class MainWindow {
    web.WebResourceRequested+=(_,a)=>{if(a.Request.Uri==url&&a.Request.Method=="GET")a.Response=env.CreateWebResourceResponse(new MemoryStream(bytes,false),200,"OK","Content-Type: text/html; charset=utf-8\r\nContent-Security-Policy: "+ReaderCsp+"\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff");else a.Response=env.CreateWebResourceResponse(null,403,"Blocked","");};
    if(tracked){
     // The native session identity never comes from the document. Only two page actions are accepted.
-    var bootstrap="Object.defineProperty(window,'__SAEED_RESUME_PAGE__',{value:"+last.GetRawText()+",writable:false,configurable:false});Object.defineProperty(window,'__SAEED_READER_SEND__',{value:function(s){if(typeof s==='string'&&s.length<=4096)window.chrome.webview.postMessage(s);},writable:false,configurable:false});";
+    var bootstrap="Object.defineProperty(window,'__SAEED_INITIAL_PROGRESS__',{value:Object.freeze("+data.GetProperty("progress").GetRawText()+"),writable:false,configurable:false});Object.defineProperty(window,'__SAEED_RESUME_PAGE__',{value:"+last.GetRawText()+",writable:false,configurable:false});Object.defineProperty(window,'__SAEED_READER_SEND__',{value:function(s){if(typeof s==='string'&&s.length<=4096)window.chrome.webview.postMessage(s);},writable:false,configurable:false});";
     await web.AddScriptToExecuteOnDocumentCreatedAsync(bootstrap);
     web.WebMessageReceived+=async(_,e)=>{if(gen!=readerGeneration||!readerReady||e.Source!=url)return;string raw;try{raw=e.TryGetWebMessageAsString();if(raw.Length>4096)return;using var d=JsonDocument.Parse(raw);var m=d.RootElement;if(m.ValueKind!=JsonValueKind.Object||m.EnumerateObject().Count()!=3||m.GetProperty("v").GetInt32()!=1||m.GetProperty("kind").GetString() is not ("page.open" or "page.complete")||m.GetProperty("pageId").ValueKind!=JsonValueKind.String)return;}catch{return;}
-     if(pendingEvents>=32){ReaderStatus.Text="طلبات كثيرة؛ أعد محاولة حفظ الصفحة";return;}pendingEvents++;var session=readerSession.Clone();await gate.WaitAsync();try{if(gen!=readerGeneration)return;using var m=JsonDocument.Parse(raw);var result=await RunCommand("reader-event",JsonSerializer.Serialize(new{session,message=m.RootElement}),12);if(gen!=readerGeneration)return;ReaderStatus.Text="آخر صفحة محفوظة: "+result.GetProperty("lastPage").GetString();}catch{if(gen==readerGeneration)ReaderStatus.Text="تعذر حفظ التقدم — أعد فتح الدرس أو حاول مجددًا";}finally{pendingEvents--;gate.Release();}};
+     if(pendingEvents>=32){ReaderStatus.Text="طلبات كثيرة؛ أعد محاولة حفظ الصفحة";return;}pendingEvents++;var session=readerSession.Clone();await gate.WaitAsync();try{if(gen!=readerGeneration)return;using var m=JsonDocument.Parse(raw);var result=await RunCommand("reader-event",JsonSerializer.Serialize(new{session,message=m.RootElement}),12);if(gen!=readerGeneration)return;var progress=result.GetProperty("progress");DisplayReaderProgress(progress);if(m.RootElement.GetProperty("kind").GetString()=="page.complete")readerProgressDirty=true;_ = web.ExecuteScriptAsync("window.dispatchEvent(new CustomEvent('saeed-progress',{detail:"+progress.GetRawText()+"}));");}catch{if(gen==readerGeneration)ReaderStatus.Text="تعذر حفظ التقدم — أعد فتح الدرس أو حاول مجددًا";}finally{pendingEvents--;gate.Release();if(pendingEvents==0&&readerProgressDirty){readerProgressDirty=false;try{Shell.CoreWebView2.PostWebMessageAsJson("{\"kind\":\"reader.progress\"}");}catch{}}}};
    }
    if(gen!=readerGeneration)return;readerReady=true;web.Navigate(url);
   }catch{if(gen==readerGeneration)CloseReader(false);throw;}
  }
+ void DisplayReaderProgress(JsonElement p){var done=p.GetProperty("completedPages").GetInt32();var total=p.GetProperty("requiredPages").GetInt32();var percent=p.GetProperty("percent");ReaderProgress.Value=percent.ValueKind==JsonValueKind.Number?Math.Clamp(percent.GetDouble(),0,100):0;ReaderStatus.Text=$"التقدم المحفوظ: {done}/{total} — {ReaderProgress.Value:0.#}%";}
  static GridLength Stars(double value)=>new(value,GridUnitType.Star);
  void RememberReaderLayout(){if(!readerLayout.Save(ReaderLayoutPath)&&Reader!=null)ReaderStatus.Text="تعذر حفظ إعداد العرض؛ المحتوى والتقدم غير متأثرين";}
  void SaveReaderSplit(){
@@ -87,7 +88,7 @@ public partial class MainWindow {
    Grid.SetRow(ReaderPanel,2);Grid.SetRow(ReaderDivider,1);ReaderDivider.ResizeDirection=GridResizeDirection.Rows;ReaderDivider.Width=double.NaN;ReaderDivider.Height=8;ReaderDivider.Cursor=Cursors.SizeNS;
   }
   ReaderToolbar.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;ReaderExitFull.Visibility=mode=="full"?Visibility.Visible:Visibility.Collapsed;
-  ReaderStatus.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;
+  ReaderStatus.Visibility=mode=="full"?Visibility.Collapsed:Visibility.Visible;ReaderProgress.Visibility=mode=="full"||!tracked?Visibility.Collapsed:Visibility.Visible;
  }
  void SetReaderMode(string mode){
   if(Reader==null||mode is not ("side" or "stacked" or "reading" or "full" or "workspace"))return;
@@ -109,7 +110,7 @@ public partial class MainWindow {
   else if(action=="state")NotifyLayout();
  }
  void CloseReader(bool notify=true){
-  readerGeneration++;readerReady=false;readerUrl=null;
+  readerGeneration++;readerReady=false;readerProgressDirty=false;readerUrl=null;
   if(fullscreen&&fullscreenReader)SetWindowFullscreen(false);
   var r=Reader;Reader=null;
   if(r!=null){r.PreviewKeyDown-=ReaderKeys;ReaderContent.Children.Remove(r);r.Dispose();}

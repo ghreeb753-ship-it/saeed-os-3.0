@@ -25,3 +25,8 @@ main{padding:clamp(18px,3vw,48px);min-width:0;display:flex;flex-direction:column
  #shell:not(.collapsed):not(.focus-workspace){grid-template-columns:var(--sidebar-width,238px) 8px minmax(0,1fr)}
  #shell:not(.collapsed):not(.focus-workspace) #sidebar-splitter{display:block}
 }
+
+/* Today-only quick control; retain red progress in the study cards. */
+.desktop-cyber{position:relative;width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;border:1px solid var(--accent);background:var(--surface);color:var(--accent);display:grid;place-items:center;overflow:hidden}
+.desktop-cyber[hidden]{display:none!important}.cyber-ring{position:absolute;inset:4px;border:1px dashed var(--accent);border-radius:50%;animation:desktop-orbit 12s linear infinite}.cyber-center{display:grid;place-items:center;border:1px solid var(--accent);border-radius:8px;width:23px;height:23px;font-weight:800}@keyframes desktop-orbit{to{transform:rotate(360deg)}}[data-motion=reduce] .cyber-ring{animation:none}#quick-control-body{display:grid;gap:8px;padding:12px}#quick-control-body button{display:flex;align-items:center;gap:8px}
+.library-details progress{accent-color:#e84545}

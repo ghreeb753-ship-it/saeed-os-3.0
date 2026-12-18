@@ -276,7 +276,7 @@ test('sync work: malicious file name cannot register partial metadata',async t=>
 });
 test('sync acceptance: phone imports tracked HTML, sends bytes and progress to PC, PC studies and sends new lesson back',async t=>{
  const f=fixture(t),{importHtml,openReader,readerEvent}=await import('../apps/windows/runtime/reader.mjs'),{sendBlob}=await import('../apps/windows/runtime/sync-upload.mjs');
- const make=(title,id)=>Buffer.from('<!doctype html><script type="application/json" id="saeed-metadata">'+JSON.stringify({format:'saeed.html',version:1,contentId:id,revision:1,title,pages:['p1','p2','p3']})+'</script><article>Original programming lesson</article>');
+ const make=(title,id)=>Buffer.from('<!doctype html><script type="application/json" id="saeed-metadata">'+JSON.stringify({format:'saeed.html',version:1,contentId:id,revision:1,title,pages:['p1','p2','p3']})+'</script><article>Original programming lesson</article><!--'+'x'.repeat(2*1024*1024)+'-->');
  const a=join(f.dir,'a','db.sqlite'),b=join(f.dir,'b','db.sqlite'),subject=randomUUID(),doc=randomUUID(),first=join(f.dir,'programming.html');writeFileSync(first,make('البرمجة',doc));
  c.addStudyItems(f.b,ev(),ctx(null),[{id:subject,kind:'subject',title:'البرمجة'}]);const result=await importHtml(f.b,b,{parentId:subject,path:first}),link=result.items.find(x=>x.kind==='html').id;
  readerEvent(f.b,{session:c.readerSession(f.b,link),message:{v:1,kind:'page.complete',pageId:'p1'}});
