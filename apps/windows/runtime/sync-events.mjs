@@ -22,7 +22,11 @@ const all=(db,s,...p)=>db.prepare(s).all(...p);
 function tx(db,fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r;}catch(e){db.exec('ROLLBACK');throw e;}}
 export function localId(db){return get(db,'SELECT device_id FROM local_identity')?.device_id??fail('missing local identity');}
 // Additive sync-owned tables; no change to the shared schema-v3 migration sequence.
-export function initSync(db){db.exec(`CREATE TABLE IF NOT EXISTS sync_inbox_v1(event_id TEXT PRIMARY KEY, origin_id TEXT NOT NULL, sequence INTEGER NOT NULL, envelope_json TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','applied','conflict','unsupported')), reason TEXT NOT NULL, received_at TEXT NOT NULL, UNIQUE(origin_id,sequence)); CREATE TABLE IF NOT EXISTS sync_trust_v1(peer_id TEXT PRIMARY KEY, paired_at TEXT NOT NULL, revoked_at TEXT);`);}
+export const SYNC_SCHEMA=[
+ "CREATE TABLE IF NOT EXISTS sync_inbox_v1(event_id TEXT PRIMARY KEY, origin_id TEXT NOT NULL, sequence INTEGER NOT NULL, envelope_json TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','applied','conflict','unsupported')), reason TEXT NOT NULL, received_at TEXT NOT NULL, UNIQUE(origin_id,sequence))",
+ "CREATE TABLE IF NOT EXISTS sync_trust_v1(peer_id TEXT PRIMARY KEY, paired_at TEXT NOT NULL, revoked_at TEXT)"
+];
+export function initSync(db){if(db.syncSchemaReady===true)return;for(const sql of SYNC_SCHEMA)db.exec(sql);}
 export function trustPeer(db,peerId){initSync(db);const p=entityId(peerId);req(p!==localId(db),'cannot pair self');run(db,'INSERT INTO sync_trust_v1 VALUES(?,?,NULL) ON CONFLICT(peer_id) DO UPDATE SET paired_at=excluded.paired_at,revoked_at=NULL',p,now());}
 export function revokePeer(db,peerId){initSync(db);run(db,'UPDATE sync_trust_v1 SET revoked_at=? WHERE peer_id=?',now(),entityId(peerId));}
 export function assertTrusted(db,peer){initSync(db);req(get(db,'SELECT 1 FROM sync_trust_v1 WHERE peer_id=? AND revoked_at IS NULL',entityId(peer)),'untrusted or revoked peer');}
@@ -35,7 +39,7 @@ export function exportEvents(db,clocks,limit=100,{localOnly=false}={}){
  const origin=localOnly?localId(db):null;
  // Filter acknowledged rows in SQLite before materializing a bounded batch.
  // A peer with no entry for an origin starts at sequence zero.
- const rows=all(db,`WITH peer AS (SELECT json_extract(value,'$.deviceId') AS device_id,json_extract(value,'$.sequence') AS sequence FROM json_each(?))
+ const rows=all(db,`WITH RECURSIVE peer AS (SELECT json_extract(value,'$.deviceId') AS device_id,json_extract(value,'$.sequence') AS sequence FROM json_each(?))
  SELECT e.* FROM change_events e LEFT JOIN peer p ON e.device_id=p.device_id
  WHERE e.sequence>COALESCE(p.sequence,0) AND (? IS NULL OR e.device_id=?)
  ORDER BY e.logical_clock,e.device_id,e.sequence LIMIT ?`,JSON.stringify(c),origin,origin,limit);
@@ -73,6 +77,51 @@ case 'page.open':case 'page.complete':{fields(p,['linkId','revision','epochId','
 case 'progress.reset':{fields(p,['expectedEpoch']);const ep=entityId(p.expectedEpoch),h=get(db,'SELECT epoch_id FROM progress_heads WHERE document_id=?',d);req(h&&h.epoch_id===ep&&e.dependencies.includes(ep),'concurrent progress reset');run(db,'INSERT INTO progress_epochs VALUES(?,?,?)',d,ev,ev);run(db,'UPDATE progress_heads SET epoch_id=? WHERE document_id=?',ev,d);break;}
 default:fail('unsupported operation');}}
 function remember(db,e,state,reason){run(db,'INSERT INTO sync_inbox_v1 VALUES(?,?,?,?,?,?,?) ON CONFLICT(event_id) DO UPDATE SET state=excluded.state,reason=excluded.reason',e.eventId,e.deviceId,e.sequence,canon(e),state,reason,now());}
-export function receiveEvents(db,peerId,raw){assertTrusted(db,peerId);const env=syncEnvelope(raw);req(env.type==='events'&&env.senderId===peerId,'wrong sync sender');const results=[];for(const e of env.body.events){const existing=get(db,'SELECT * FROM change_events WHERE event_id=?',e.eventId);if(existing){req(eq(wire(db,existing),{...e,dependencies:[...e.dependencies].sort()}),'event identity collision');results.push({eventId:e.eventId,state:'duplicate'});continue;}req(e.deviceId!==localId(db),'cannot write local origin'); // This candidate accepts only the paired origin, not arbitrary forwarded events.
-req(e.deviceId===peerId,'forwarded origin not supported');const prior=get(db,'SELECT * FROM sync_inbox_v1 WHERE event_id=? OR (origin_id=? AND sequence=?)',e.eventId,e.deviceId,e.sequence);req(!prior||prior.event_id===e.eventId&&prior.envelope_json===canon(e),'inbox identity collision');remember(db,e,'pending','awaiting application');let state='applied',reason='';try{if(!supported.has(e.operation)&&!personalEvent(e)&&!workEvent(e)){state='unsupported';fail('unsupported operation');}tx(db,()=>{const seq=get(db,'SELECT COALESCE(MAX(sequence),0) n FROM change_events WHERE device_id=?',e.deviceId).n;req(e.sequence===seq+1,'sequence gap');if(seq){const prev=get(db,'SELECT event_id FROM change_events WHERE device_id=? AND sequence=?',e.deviceId,seq);req(e.dependencies.includes(prev.event_id),'missing predecessor');}for(const dep of e.dependencies){const r=get(db,'SELECT logical_clock FROM change_events WHERE event_id=?',dep);req(r&&r.logical_clock<e.logicalClock,'missing or invalid dependency');}run(db,'INSERT OR IGNORE INTO devices(id,label,created_at) VALUES(?,?,?)',e.deviceId,'Paired device',e.recordedAt);req(!get(db,'SELECT revoked_at FROM devices WHERE id=?',e.deviceId).revoked_at,'revoked device');run(db,'INSERT INTO change_events VALUES(?,?,?,?,?,?,?,?,1,?)',e.eventId,e.deviceId,e.sequence,e.logicalClock,e.entityId,e.operation,e.occurredAt,e.recordedAt,canon(e.payload));for(const dep of e.dependencies)run(db,'INSERT INTO event_dependencies VALUES(?,?)',e.eventId,dep);apply(db,e);remember(db,e,'applied','');});}catch(err){reason=String(err.message).slice(0,300);if(state!=='unsupported')state=/sequence gap|missing or invalid dependency/.test(reason)?'pending':'conflict';remember(db,e,state,reason);}results.push({eventId:e.eventId,state,reason});}return {results,clocks:inventory(db)};}
+// Platform supplies synchronous atomic transactions. Pending inbox writes and replay are
+// separate: a failed event rolls back completely before the durable conflict is committed.
+export function receiveWithTransactions(transaction,peerId,raw){
+ const env=syncEnvelope(raw);req(env.type==='events'&&env.senderId===peerId,'wrong sync sender');
+ transaction(db=>assertTrusted(db,peerId));
+ const results=[];
+ for(const e of env.body.events){
+  const duplicate=transaction(db=>{
+   assertTrusted(db,peerId);
+   const existing=get(db,'SELECT * FROM change_events WHERE event_id=?',e.eventId);
+   if(existing){req(eq(wire(db,existing),{...e,dependencies:[...e.dependencies].sort()}),'event identity collision');return true;}
+   req(e.deviceId!==localId(db),'cannot write local origin');req(e.deviceId===peerId,'forwarded origin not supported');
+   const prior=get(db,'SELECT * FROM sync_inbox_v1 WHERE event_id=? OR (origin_id=? AND sequence=?)',e.eventId,e.deviceId,e.sequence);
+   req(!prior||prior.event_id===e.eventId&&prior.envelope_json===canon(e),'inbox identity collision');
+   remember(db,e,'pending','awaiting application');return false;
+  });
+  if(duplicate){results.push({eventId:e.eventId,state:'duplicate'});continue;}
+  let state='applied',reason='';
+  try{
+   if(!supported.has(e.operation)&&!personalEvent(e)&&!workEvent(e)){state='unsupported';fail('unsupported operation');}
+   transaction(db=>{
+    assertTrusted(db,peerId);
+    const existing=get(db,'SELECT * FROM change_events WHERE event_id=?',e.eventId);
+    if(existing){req(eq(wire(db,existing),{...e,dependencies:[...e.dependencies].sort()}),'event identity collision');state='duplicate';return;}
+    const seq=get(db,'SELECT COALESCE(MAX(sequence),0) n FROM change_events WHERE device_id=?',e.deviceId).n;req(e.sequence===seq+1,'sequence gap');
+    if(seq){const prev=get(db,'SELECT event_id FROM change_events WHERE device_id=? AND sequence=?',e.deviceId,seq);req(e.dependencies.includes(prev.event_id),'missing predecessor');}
+    for(const dep of e.dependencies){const r=get(db,'SELECT logical_clock FROM change_events WHERE event_id=?',dep);req(r&&r.logical_clock<e.logicalClock,'missing or invalid dependency');}
+    run(db,'INSERT OR IGNORE INTO devices(id,label,created_at) VALUES(?,?,?)',e.deviceId,'Paired device',e.recordedAt);
+    req(!get(db,'SELECT revoked_at FROM devices WHERE id=?',e.deviceId).revoked_at,'revoked device');
+    run(db,'INSERT INTO change_events VALUES(?,?,?,?,?,?,?,?,1,?)',e.eventId,e.deviceId,e.sequence,e.logicalClock,e.entityId,e.operation,e.occurredAt,e.recordedAt,canon(e.payload));
+    for(const dep of e.dependencies)run(db,'INSERT INTO event_dependencies VALUES(?,?)',e.eventId,dep);
+    apply(db,e);remember(db,e,'applied','');
+   });
+  }catch(err){
+   reason=String(err.message).slice(0,300);if(state!=='unsupported')state=/sequence gap|missing or invalid dependency/.test(reason)?'pending':'conflict';
+   transaction(db=>{
+    // Do not downgrade a record that another transaction has already applied.
+    const existing=get(db,'SELECT * FROM change_events WHERE event_id=?',e.eventId);
+    if(existing){req(eq(wire(db,existing),{...e,dependencies:[...e.dependencies].sort()}),'event identity collision');state='duplicate';reason='';return;}
+    remember(db,e,state,reason);
+   });
+  }
+  results.push({eventId:e.eventId,state,reason});
+ }
+ return {results,clocks:transaction(db=>inventory(db))};
+}
+export function receiveEvents(db,peerId,raw){initSync(db);return receiveWithTransactions(fn=>tx(db,()=>fn(db)),peerId,raw);}
 export function pendingEvents(db){initSync(db);return all(db,"SELECT event_id,origin_id,sequence,state,reason FROM sync_inbox_v1 WHERE state<>'applied' ORDER BY origin_id,sequence");}

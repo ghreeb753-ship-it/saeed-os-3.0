@@ -35,6 +35,8 @@ public final class MainActivity extends Activity {
         JSONArray migrations=new JSONArray(asset("migrations.json"));int version=db.getVersion();if(version<0||version>migrations.length())throw new IllegalStateException("Unsupported version");
         db.beginTransaction();try {
             for(int i=version;i<migrations.length();i++){JSONObject m=migrations.getJSONObject(i);if(m.getInt("version")!=i+1)throw new IllegalStateException("Migration order");JSONArray statements=m.getJSONArray("statements");for(int j=0;j<statements.length();j++)db.execSQL(statements.getString(j));db.setVersion(i+1);}
+            // Fixed additive sync tables, generated from trusted source (not exposed to HTML).
+            JSONArray syncSchema=new JSONArray(asset("sync-schema.json"));for(int j=0;j<syncSchema.length();j++)db.execSQL(syncSchema.getString(j));
             try(Cursor c=db.rawQuery("PRAGMA foreign_key_check",null)){if(c.moveToFirst())throw new IllegalStateException("Foreign key violation");}
             try(Cursor c=db.rawQuery("SELECT device_id FROM local_identity",null)){if(!c.moveToFirst()){String id=UUID.randomUUID().toString(),now=new DateTimeFormatterBuilder().appendInstant(3).toFormatter().format(Instant.now());db.execSQL("INSERT INTO devices(id,label,created_at) VALUES(?,?,?)",new Object[]{id,"Android",now});db.execSQL("INSERT INTO local_identity VALUES(1,?)",new Object[]{id});}}
             db.setTransactionSuccessful();
@@ -61,3 +63,4 @@ public final class MainActivity extends Activity {
     @Override public void onBackPressed(){if(studyScreen!=null&&studyScreen.back())return;if(web!=null){web.evaluateJavascript("window.saeedBack ? window.saeedBack() : false", result->{if("false".equals(result))finish();});}else super.onBackPressed();}
     @Override protected void onDestroy(){if(studyScreen!=null)studyScreen.close();if(studySql!=null)studySql.close();if(web!=null){web.removeJavascriptInterface("SaeedStudy");web.removeJavascriptInterface("SaeedStudyHost");web.removeJavascriptInterface("SaeedLocal");web.destroy();web=null;}synchronized(lock){if(db!=null){db.close();db=null;}}super.onDestroy();}
 }
+

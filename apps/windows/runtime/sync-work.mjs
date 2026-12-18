@@ -44,7 +44,7 @@ export function applyWorkEvent(d,e){const p=e.payload,id=e.entityId;
  case 'works.edit':case 'works.state':{
   const edit=e.operation==='works.edit';fields(p,[edit?'title':'state','version']);const r=expected(d,e,id,p.version);req(Object.hasOwn(table,r.kind),'invalid work kind');if(r.kind==='task'&&r.parent_id)owner(d,r.parent_id);
   if(edit){req(!r.archived_at,'archived work item');run(d,'UPDATE entities SET title=? WHERE id=?',text(p.title),id);}
-  else{req(states[r.kind].includes(p.state),'invalid work state');const col=r.kind==='task'?'state':'status';run(d,`UPDATE ${table[r.kind]} SET ${col}=? WHERE id=?`,p.state,id);run(d,'UPDATE entities SET archived_at=? WHERE id=?',p.state==='archived'?e.recordedAt:null,id);}
+  else{req(states[r.kind].includes(p.state),'invalid work state');if(r.kind==='task')run(d,'UPDATE tasks SET state=? WHERE id=?',p.state,id);else if(r.kind==='assignment')run(d,'UPDATE assignments SET status=? WHERE id=?',p.state,id);else run(d,'UPDATE projects SET status=? WHERE id=?',p.state,id);run(d,'UPDATE entities SET archived_at=? WHERE id=?',p.state==='archived'?e.recordedAt:null,id);}
   touch(d,e,id);break;
  }
  case 'folder.create':case 'note.create':{

@@ -298,12 +298,22 @@
   "post_stage20_work_exam_sync": {
     "status": "reference_replay_implemented_acceptance_open",
     "scope": "work, scoped notes, immutable Vault file revisions and submissions, native exam attempts and grades",
-    "full_ci": "pending",
+    "full_ci": "passed (50332088628), foundation and Windows candidate installer",
     "native_android_transport_verified": false,
     "physical_wifi_hotspot_tested": false,
     "html_exam_sync_supported": false,
     "focused_sync_tests_passed": 49,
     "new_sync_tests_passed": 10,
     "focused_regression_tests_passed": 82
+  },
+  "post_stage20_mobile_sync_data_adapter": {
+    "status": "portable_fixed_sql_data_layer_implemented_native_gate_open",
+    "scope": "shared event replay and direct-origin export through Android native-shaped fixed-ID transaction adapter; native startup creates sync schema",
+    "focused_mobile_adapter_tests_passed": 4,
+    "focused_sync_regression_tests_passed": 49,
+    "network_transport_bound_to_android": false,
+    "pairing_ui": false,
+    "physical_device_acceptance": false,
+    "android_pr_workflow": "enabled for internal build only"
   }
 }
