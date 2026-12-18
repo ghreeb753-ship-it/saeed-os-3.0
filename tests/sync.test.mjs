@@ -274,3 +274,34 @@ test('sync work: malicious file name cannot register partial metadata',async t=>
  const f=fixture(t),src=join(f.dir,'answer.txt');writeFileSync(src,'hi');const id=(await work(f,f.a,{action:'assignment.create',title:'A'})).id;applied(f.a,f.b,1);
  const v=await file(f,f.a,{action:'add',ownerId:id,parentId:id,path:src});const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.filename='../outside.txt';assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.equal(workDetail(f.b,id).files.length,0);assert.equal(f.b.prepare('SELECT count(*) n FROM blobs').get().n,0);
 });
+test('sync acceptance: phone imports tracked HTML, sends bytes and progress to PC, PC studies and sends new lesson back',async t=>{
+ const f=fixture(t),{importHtml,openReader,readerEvent}=await import('../apps/windows/runtime/reader.mjs'),{sendBlob}=await import('../apps/windows/runtime/sync-upload.mjs');
+ const make=(title,id)=>Buffer.from('<!doctype html><script type="application/json" id="saeed-metadata">'+JSON.stringify({format:'saeed.html',version:1,contentId:id,revision:1,title,pages:['p1','p2','p3']})+'</script><article>Original programming lesson</article>');
+ const a=join(f.dir,'a','db.sqlite'),b=join(f.dir,'b','db.sqlite'),subject=randomUUID(),doc=randomUUID(),first=join(f.dir,'programming.html');writeFileSync(first,make('البرمجة',doc));
+ c.addStudyItems(f.b,ev(),ctx(null),[{id:subject,kind:'subject',title:'البرمجة'}]);const result=await importHtml(f.b,b,{parentId:subject,path:first}),link=result.items.find(x=>x.kind==='html').id;
+ readerEvent(f.b,{session:c.readerSession(f.b,link),message:{v:1,kind:'page.complete',pageId:'p1'}});
+ const net=await network(t,f),r=await exchange(f.b,localId(f.a),net.call);assert.equal(r.stalled,false);assert.equal(c.progress(f.a,subject).completedPages,1);
+ const blob=f.b.prepare('SELECT hash,size_bytes AS sizeBytes FROM blobs').get();assert.equal(await f.sa.inspect(blob),'missing');assert.equal((await sendBlob(f.sb,net.call,blob)).complete,true);
+ const opened=await openReader(f.a,a,{linkId:link});assert.equal(opened.lastPage,'p1');assert.deepEqual(Buffer.from(opened.htmlBase64,'base64'),readFileSync(first));
+ readerEvent(f.a,{session:opened.session,message:{v:1,kind:'page.complete',pageId:'p2'}});
+ const second=join(f.dir,'more.html');writeFileSync(second,make('درس إضافي',randomUUID()));const more=await importHtml(f.a,a,{parentId:subject,path:second});const newLink=more.items.find(x=>x.id!==link).id;
+ assert.equal((await exchange(f.b,localId(f.a),net.call)).stalled,false);const nextBlob=f.a.prepare('SELECT hash,size_bytes AS sizeBytes FROM blobs WHERE hash<>?').get(blob.hash);assert.equal((await fetchBlob(f.b,f.sb,net.call,nextBlob.hash)).complete,true);
+ const phone=await openReader(f.b,b,{linkId:link});assert.equal(phone.lastPage,'p2');assert.equal(c.progress(f.b,subject).completedPages,2);assert.equal(c.progress(f.b,subject).requiredPages,6);assert.deepEqual(c.progress(f.a,subject),c.progress(f.b,subject));
+ assert.deepEqual(Buffer.from((await openReader(f.b,b,{linkId:newLink})).htmlBase64,'base64'),readFileSync(second));
+});
+test('sync upload: resumable verified file, wrong hash and unknown metadata refused',async t=>{
+ const f=fixture(t),bytes=randomBytes(600000),d=await lesson({a:f.b,sa:f.sb},bytes),net=await network(t,f);await exchange(f.b,localId(f.a),net.call);
+ const {sendBlob}=await import('../apps/windows/runtime/sync-upload.mjs');const b={hash:d.hash,sizeBytes:bytes.length},raw=bytes.subarray(0,262144);
+ await assert.rejects(net.call({action:'blob-put',hash:'0'.repeat(64),size:bytes.length,offset:0,bytes:raw.toString('base64'),chunkHash:createHash('sha256').update(raw).digest('hex')}));
+ await assert.rejects(net.call({action:'blob-put',hash:d.hash,size:bytes.length,offset:0,bytes:raw.toString('base64'),chunkHash:'0'.repeat(64)}));
+ assert.equal((await net.call({action:'blob-status',hash:d.hash})).offset,0);
+ assert.deepEqual(await net.call({action:'blob-put',hash:d.hash,size:bytes.length,offset:0,bytes:raw.toString('base64'),chunkHash:createHash('sha256').update(raw).digest('hex')}),{complete:false,offset:262144});
+ assert.equal(await f.sa.inspect(b),'missing');assert.equal((await sendBlob(f.sb,net.call,b)).complete,true);assert.equal(await f.sa.inspect(b),'available');assert.deepEqual(readFileSync(f.sa.objectPath(d.hash)),bytes);
+});
+test('sync: move and copy tracked lesson preserve identities, shared progress, and tree across peers',async t=>{
+ const f=fixture(t),d=await lesson(f),target=makeFolder(f.a);page(f.a,d.link,'a');deliver(f.a,f.b);
+ const get=(db,id)=>db.prepare('SELECT version FROM entities WHERE id=?').get(id).version;
+ studyCommand(f.b,{action:'move',parentId:target,source:d.parent,items:[{id:d.link,version:get(f.b,d.link)}]});assert.equal(deliver(f.b,f.a).results[0].state,'applied');
+ const cloned=studyCommand(f.a,{action:'copy',parentId:d.parent,source:target,items:[{id:d.link,version:get(f.a,d.link)}]}).items[0];
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.equal(c.progress(f.b,cloned.id).completedPages,1);assert.equal(f.b.prepare('SELECT document_id FROM document_links WHERE entity_id=?').get(cloned.id).document_id,d.doc);
+});

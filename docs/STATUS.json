@@ -328,5 +328,15 @@
     "native_hotspot_verified": false,
     "final_release": false,
     "ci": "pending"
+  },
+  "local_sync_acceptance_2026_12_18": {
+    "status": "native_controller_source_and_reference_bidirectional_blob_test_passed",
+    "focused_sync_tests_passed": 52,
+    "native_build_verified": false,
+    "physical_hotspot_verified": false,
+    "production_signing_verified": false,
+    "full_at_rest_encryption_verified": false,
+    "all_import_formats_verified": false,
+    "report": "docs/ACCEPTANCE-REPORT-2026-12-18.md"
   }
 }

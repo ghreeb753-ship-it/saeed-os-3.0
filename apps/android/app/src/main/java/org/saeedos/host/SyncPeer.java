@@ -9,7 +9,7 @@ import java.util.Set;
  * The future native pairing screen must confirm device IDs/certificate fingerprint and store
  * the credential in protected storage before enabling the controller. */
 final class SyncPeer {
-    private final String serverId;private final SyncTlsTransport transport;
+    final String serverId,host,certificatePin;private final SyncTlsTransport transport;
     SyncPeer(String descriptor,String actualLocalId)throws Exception{
         if(descriptor==null||descriptor.length()>35000)throw new IllegalArgumentException("invalid pairing descriptor");
         JSONObject o=new JSONObject(descriptor);Set<String> keys=Set.of("format","version","host","port","serverId","clientId","certificateDer","certificatePin","secret");
@@ -18,10 +18,11 @@ final class SyncPeer {
         if(!"saeed.pairing".equals(o.get("format"))||!(o.get("version") instanceof Integer)||o.getInt("version")!=1||!(o.get("port") instanceof Integer))throw new IllegalArgumentException("invalid pairing format");
         serverId=SyncTlsTransport.id(o.getString("serverId"));String clientId=SyncTlsTransport.id(o.getString("clientId"));
         if(!clientId.equals(actualLocalId)||serverId.equals(clientId))throw new IllegalArgumentException("pairing identity mismatch");
-        transport=new SyncTlsTransport(o.getString("host"),o.getInt("port"),clientId,o.getString("secret"),Base64.getDecoder().decode(o.getString("certificateDer")),o.getString("certificatePin"));
+        host=SyncTlsTransport.privateHost(o.getString("host"));certificatePin=o.getString("certificatePin");
+        transport=new SyncTlsTransport(host,o.getInt("port"),clientId,o.getString("secret"),Base64.getDecoder().decode(o.getString("certificateDer")),o.getString("certificatePin"));
     }
     JSONObject call(JSONObject request)throws Exception{
-        String action=request.getString("action");if(!Set.of("inventory","pull","push","blob").contains(action))throw new IllegalArgumentException("unknown sync action");
+        String action=request.getString("action");if(!Set.of("inventory","pull","push","blob","blob-status","blob-put").contains(action))throw new IllegalArgumentException("unknown sync action");
         JSONObject reply=new JSONObject(new String(transport.call(request.toString().getBytes(StandardCharsets.UTF_8)),StandardCharsets.UTF_8));
         if(reply.length()!=3||!Boolean.TRUE.equals(reply.get("ok"))||!serverId.equals(reply.get("senderId")))throw new IOException("wrong peer response");
         return reply.getJSONObject("result");

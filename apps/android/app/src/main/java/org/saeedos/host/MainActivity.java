@@ -21,6 +21,7 @@ public final class MainActivity extends Activity {
     private WebView web;
     private StudySqlBridge studySql;
     private StudyScreen studyScreen;
+    private SyncPanel syncPanel;
     private final Object lock=new Object();
     private final Map<String,JSONObject> queries=new HashMap<>();
     private String asset(String name) throws IOException {try(InputStream in=getAssets().open(name)){ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] bytes=new byte[8192];int n;while((n=in.read(bytes))!=-1)out.write(bytes,0,n);return new String(out.toByteArray(),StandardCharsets.UTF_8);}}
@@ -47,10 +48,11 @@ public final class MainActivity extends Activity {
     private WebResourceResponse serve(WebResourceRequest r){Uri u=r.getUrl();String path=u.getPath();if(!trusted(u)||!"GET".equals(r.getMethod())||path==null||!path.matches("/(ui|core)/[a-zA-Z0-9_./-]+|/(queries|study-queries)\\.json")||path.contains(".."))return blocked();
         String type=path.endsWith(".html")?"text/html":path.endsWith(".css")?"text/css":path.endsWith(".js")?"application/javascript":path.endsWith(".json")?"application/json":null;if(type==null)return blocked();
         try{return new WebResourceResponse(type,"UTF-8",getAssets().open(path.substring(1)));}catch(IOException e){return blocked();}}
-    @SuppressWarnings("SetJavaScriptEnabled") private void createShell(){
-        web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setGeolocationEnabled(false);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
+    @SuppressWarnings("SetJavaScriptEnabled") private void createShell() throws Exception {
+        ServiceWorkerController worker=ServiceWorkerController.getInstance();worker.getServiceWorkerWebSettings().setBlockNetworkLoads(true);worker.getServiceWorkerWebSettings().setAllowFileAccess(false);worker.getServiceWorkerWebSettings().setAllowContentAccess(false);worker.setServiceWorkerClient(new ServiceWorkerClient(){@Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r){return blocked();}});
+        web=new WebView(this);WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setBlockNetworkLoads(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);s.setJavaScriptCanOpenWindowsAutomatically(false);s.setSupportMultipleWindows(false);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setGeolocationEnabled(false);s.setSaveFormData(false);WebView.setWebContentsDebuggingEnabled(false);
         web.setWebViewClient(new WebViewClient(){@Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return serve(r);}@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}});
-        web.setDownloadListener((u,a,b,c,d)->{});web.addJavascriptInterface(new ReadBridge(),"SaeedLocal");android.widget.FrameLayout shellRoot=new android.widget.FrameLayout(this);shellRoot.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));studyScreen=new StudyScreen(this,web,shellRoot);web.addJavascriptInterface(studySql,"SaeedStudy");web.addJavascriptInterface(studyScreen.new HostBridge(),"SaeedStudyHost");setContentView(shellRoot);web.loadUrl(START);
+        web.setDownloadListener((u,a,b,c,d)->{});web.addJavascriptInterface(new ReadBridge(),"SaeedLocal");android.widget.FrameLayout shellRoot=new android.widget.FrameLayout(this);shellRoot.addView(web,new android.widget.FrameLayout.LayoutParams(-1,-1));studyScreen=new StudyScreen(this,web,shellRoot);web.addJavascriptInterface(studySql,"SaeedStudy");web.addJavascriptInterface(studyScreen.new HostBridge(),"SaeedStudyHost");syncPanel=new SyncPanel(this,web,db);web.addJavascriptInterface(syncPanel.new Bridge(),"SaeedSync");setContentView(shellRoot);web.loadUrl(START);
     }
     private final class ReadBridge {
         @JavascriptInterface public String read(String id,String encoded){synchronized(lock){try{
@@ -59,8 +61,8 @@ public final class MainActivity extends Activity {
             String result=new JSONObject().put("ok",true).put("rows",rows).toString();if(result.length()>8_000_000)throw new IllegalStateException("Result limit");return result;
         }catch(Exception e){return "{\"ok\":false}";}}}
     }
-    @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(studyScreen!=null)studyScreen.result(request,result,data);}
+    @Override protected void onActivityResult(int request,int result,android.content.Intent data){super.onActivityResult(request,result,data);if(syncPanel!=null&&syncPanel.result(request,result,data))return;if(studyScreen!=null)studyScreen.result(request,result,data);}
     @Override public void onBackPressed(){if(studyScreen!=null&&studyScreen.back())return;if(web!=null){web.evaluateJavascript("window.saeedBack ? window.saeedBack() : false", result->{if("false".equals(result))finish();});}else super.onBackPressed();}
-    @Override protected void onDestroy(){if(studyScreen!=null)studyScreen.close();if(studySql!=null)studySql.close();if(web!=null){web.removeJavascriptInterface("SaeedStudy");web.removeJavascriptInterface("SaeedStudyHost");web.removeJavascriptInterface("SaeedLocal");web.destroy();web=null;}synchronized(lock){if(db!=null){db.close();db=null;}}super.onDestroy();}
+    @Override protected void onDestroy(){if(syncPanel!=null)syncPanel.close();if(studyScreen!=null)studyScreen.close();if(studySql!=null)studySql.close();if(web!=null){web.removeJavascriptInterface("SaeedSync");web.removeJavascriptInterface("SaeedStudy");web.removeJavascriptInterface("SaeedStudyHost");web.removeJavascriptInterface("SaeedLocal");web.destroy();web=null;}synchronized(lock){if(db!=null){db.close();db=null;}}super.onDestroy();}
 }
 
