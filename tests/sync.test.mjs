@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {once} from 'node:events';
 import {openDatabase} from '../apps/windows/runtime/today.mjs';
 import {studyCommand} from '../apps/windows/runtime/study.mjs';
+import {calendarCommand,readCalendar} from '../apps/windows/runtime/calendar.mjs';
 import {NodeBlobStorage} from '../apps/windows/runtime/blob-storage.mjs';
 import * as c from '../dist/db/core/src/index.js';
 import {atomicChange} from '../dist/db/database/src/index.js';
@@ -85,4 +86,72 @@ test('sync: malformed duplicate reorder cannot mutate siblings',t=>{
  const f=fixture(t);makeFolder(f.a);makeFolder(f.a);deliver(f.a,f.b);reorder(f.a,null,ordering(f.a,null).reverse());
  const packet=exportEvents(f.a,inventory(f.b));packet.body.events[0].payload.items[1]={...packet.body.events[0].payload.items[0]};
  const original=ordering(f.b,null);assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');assert.deepEqual(ordering(f.b,null),original);
+});
+
+const calendarOpts={title:'برمجة',date:'2026-12-06',until:'2026-12-20',start:'08:00',end:'09:00',timezone:'Asia/Aden',doctor:'د. أحمد',room:'12',lectureType:'نظري',notes:'مراجعة',reminderMinutes:15};
+const calendarSeries=(db,extra={})=>calendarCommand(db,{action:'series.create',...calendarOpts,...extra});
+const calendarRead=db=>readCalendar(db,{date:'2026-12-06',view:'month',timezone:'Asia/Aden'},'2027-01-01T00:00:00.000Z');
+const lectureData=(db,id)=>calendarRead(db).events.find(x=>x.id===id);
+test('sync calendar: original weekly series, subject, exceptional lecture and reminders replay over TLS',async t=>{
+ const f=fixture(t),subject=randomUUID();c.addStudyItems(f.a,ev(),ctx(null),[{id:subject,kind:'subject',title:'برمجة'}]);
+ const series=calendarSeries(f.a,{subjectId:subject});const exception=calendarCommand(f.a,{action:'lecture.exception',...calendarOpts,date:'2026-12-08',subjectId:subject,reminderMinutes:null});
+ const personal=calendarCommand(f.a,{action:'event.create',title:'مراجعة',date:'2026-12-09',start:'10:00',end:'11:00',timezone:'Asia/Aden',notes:'كتاب'});
+ const {call}=await network(t,f);const r=await exchange(f.b,localId(f.a),call);assert.equal(r.received,4);assert.equal(r.stalled,false);
+ assert.equal(f.b.prepare('SELECT COUNT(*) n FROM lecture_series').get().n,1);
+ assert.equal(f.b.prepare('SELECT COUNT(*) n FROM lecture_sessions').get().n,4);
+ assert.equal(f.b.prepare('SELECT COUNT(*) n FROM reminders').get().n,3);
+ for(const id of [...series.sessionIds,exception.id,personal.id]){
+  const a=lectureData(f.a,id),b=lectureData(f.b,id);assert.deepEqual(b,a);
+ }
+ assert.deepEqual(f.b.prepare('SELECT * FROM reminders ORDER BY id').all(),f.a.prepare('SELECT * FROM reminders ORDER BY id').all());
+});
+test('sync calendar: postpone then attendance and cancellation in both directions',t=>{
+ const f=fixture(t),series=calendarSeries(f.a),id=series.sessionIds[0],second=series.sessionIds[1];assert.equal(deliver(f.a,f.b).results[0].state,'applied');
+ calendarCommand(f.b,{action:'lecture.postpone',id,version:1,date:'2026-12-07',start:'10:00',end:'11:00',reason:'تأجيل'});
+ assert.equal(deliver(f.b,f.a).results[0].state,'applied');assert.equal(lectureData(f.a,id).original_start,'2026-12-06T05:00:00.000Z');assert.equal(lectureData(f.a,id).start,'2026-12-07T07:00:00.000Z');
+ assert.equal(f.a.prepare('SELECT due_at FROM reminders WHERE target_id=?').get(id).due_at,'2026-12-07T06:45:00.000Z');
+ const a=calendarCommand(f.a,{action:'attendance.mark',id,version:2,state:'present',notes:'حضر'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.equal(lectureData(f.b,id).attendance,'present');
+ calendarCommand(f.b,{action:'attendance.mark',id,version:2,attendanceVersion:1,state:'late',notes:'تأخر'});
+ assert.equal(deliver(f.b,f.a).results[0].state,'applied');assert.equal(lectureData(f.a,id).attendance,'late');assert.equal(f.a.prepare('SELECT id FROM attendance WHERE lecture_id=?').get(id).id,a.id);
+ calendarCommand(f.a,{action:'lecture.cancel',id:second,version:1,reason:'إلغاء'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'applied');assert.equal(lectureData(f.b,second).status,'cancelled');
+ assert.equal(f.b.prepare('SELECT state FROM reminders WHERE target_id=?').get(second).state,'cancelled');
+});
+test('sync calendar: concurrent attendance preserves both records as a durable conflict',t=>{
+ const f=fixture(t),id=calendarSeries(f.a).sessionIds[0];deliver(f.a,f.b);
+ calendarCommand(f.a,{action:'attendance.mark',id,version:1,state:'present',notes:'A'});
+ calendarCommand(f.b,{action:'attendance.mark',id,version:1,state:'absent',notes:'B'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(lectureData(f.b,id).attendance,'absent');
+ assert.equal(deliver(f.b,f.a).results[0].state,'conflict');assert.equal(lectureData(f.a,id).attendance,'present');
+ assert.equal(JSON.parse(f.b.prepare("SELECT envelope_json FROM sync_inbox_v1 WHERE state='conflict'").get().envelope_json).payload.state,'present');
+});
+test('sync calendar: malformed recurrence is rolled back without any partial lecture or reminder',t=>{
+ const f=fixture(t);calendarSeries(f.a);const packet=exportEvents(f.a,[]);packet.body.events[0].payload.slots[1].startsAt='2026-12-13T06:00:00.000Z';
+ assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');
+ for(const table of ['entities','lecture_sessions','lecture_series','reminders','change_events'])assert.equal(f.b.prepare('SELECT COUNT(*) n FROM '+table).get().n,0);
+ assert.equal(pendingEvents(f.b).length,1);
+});
+test('sync calendar: DST weekly recurrence preserves explicit UTC instants',t=>{
+ const f=fixture(t);calendarSeries(f.a,{date:'2026-03-01',until:'2026-03-15',timezone:'America/New_York'});assert.equal(deliver(f.a,f.b).results[0].state,'applied');
+ assert.deepEqual(f.b.prepare('SELECT starts_at FROM lecture_sessions ORDER BY starts_at').all().map(x=>x.starts_at),['2026-03-01T13:00:00.000Z','2026-03-08T12:00:00.000Z','2026-03-15T12:00:00.000Z']);
+});
+test('sync calendar: concurrent postponement is kept rather than overwritten',t=>{
+ const f=fixture(t),id=calendarSeries(f.a).sessionIds[0];deliver(f.a,f.b);
+ calendarCommand(f.a,{action:'lecture.postpone',id,version:1,date:'2026-12-07',start:'10:00',end:'11:00'});
+ calendarCommand(f.b,{action:'lecture.postpone',id,version:1,date:'2026-12-08',start:'10:00',end:'11:00'});
+ assert.equal(deliver(f.a,f.b).results[0].state,'conflict');assert.equal(lectureData(f.b,id).start,'2026-12-08T07:00:00.000Z');assert.equal(f.b.prepare('SELECT due_at FROM reminders WHERE target_id=?').get(id).due_at,'2026-12-08T06:45:00.000Z');
+});
+
+test('sync calendar: mid-transaction write failure rolls back series, children, reminders and log',t=>{
+ const f=fixture(t);calendarSeries(f.a);
+ f.b.exec("CREATE TRIGGER reject_sync_lecture BEFORE INSERT ON lecture_sessions WHEN NEW.starts_at LIKE '2026-12-13%' BEGIN SELECT RAISE(ABORT,'simulated mid-series failure'); END;");
+ const result=deliver(f.a,f.b);assert.equal(result.results[0].state,'conflict');
+ for(const table of ['entities','lecture_sessions','lecture_series','reminders','change_events'])assert.equal(f.b.prepare('SELECT COUNT(*) n FROM '+table).get().n,0);
+ assert.equal(inventory(f.b).length,0);assert.equal(pendingEvents(f.b).length,1);
+});
+test('sync calendar: personal event with mismatched local dates rejected',t=>{
+ const f=fixture(t);calendarCommand(f.a,{action:'event.create',title:'مراجعة',date:'2026-12-09',start:'10:00',end:'11:00',timezone:'Asia/Aden'});
+ const packet=exportEvents(f.a,[]);packet.body.events[0].payload.endsAt='2026-12-10T09:00:00.000Z';assert.equal(receiveEvents(f.b,localId(f.a),packet).results[0].state,'conflict');
+ assert.equal(f.b.prepare("SELECT COUNT(*) n FROM entities WHERE kind='event'").get().n,0);
 });

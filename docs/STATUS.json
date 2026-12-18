@@ -244,5 +244,23 @@
     "full_ci_for_this_change": "pending",
     "hotspot_wifi_verified": false,
     "native_platform_tests_verified": false
+  },
+  "post_stage20_calendar_sync": {
+    "status": "reference_replay_improved_acceptance_open",
+    "supported_new_operations": [
+      "calendar.series.create",
+      "calendar.exception.create",
+      "calendar.personal.create",
+      "lecture.postpone",
+      "lecture.cancel",
+      "calendar.attendance.mark"
+    ],
+    "focused_local_sync_tests_passed": 32,
+    "new_tests_passed": 8,
+    "runtime": "Node 24, transpiled existing TypeScript, SQLite and TLS loopback",
+    "full_ci_for_this_change": "pending",
+    "native_device_acceptance": false,
+    "physical_wifi_hotspot_tested": false,
+    "actual_notification_delivery": false
   }
 }
